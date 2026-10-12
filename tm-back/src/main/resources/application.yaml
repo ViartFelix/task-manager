@@ -1,0 +1,11 @@
+spring:
+  profiles:
+    default: dev
+
+  application:
+    name: taskmanager
+
+  jpa:
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect

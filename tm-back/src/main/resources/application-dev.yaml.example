@@ -1,0 +1,12 @@
+# Change the values in here according to what is in the .env file at the root of the project.
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/task_manager
+    username: task_manager
+    password: change_me
+
+  jpa:
+    show-sql: true
+
+server:
+  port: 8000
