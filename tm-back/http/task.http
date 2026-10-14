@@ -1,0 +1,115 @@
+# This file is a temporary HTTP test file while waiting for real tests later.
+
+@host = http://localhost:8000
+
+### Get all tasks
+GET {{host}}/task
+Accept: application/json
+
+> {%
+    client.test("Status is 200", () => client.assert(response.status === 200));
+    client.test("Body is an array", () => client.assert(Array.isArray(response.body)));
+%}
+
+### Create a task (stores its ID in {{taskId}} for the next requests)
+POST {{host}}/task
+Content-Type: application/json
+
+{
+  "name": "Do the groceries",
+  "description": "Milk, eggs, bread",
+  "status": "TODO"
+}
+
+> {%
+    client.test("Status is 201", () => client.assert(response.status === 201));
+    client.global.set("taskId", response.body.id);
+%}
+
+### Get the created task
+GET {{host}}/task/{{taskId}}
+Accept: application/json
+
+> {%
+    client.test("Status is 200", () => client.assert(response.status === 200));
+    client.test("Name matches", () => client.assert(response.body.name === "Do the groceries"));
+%}
+
+### Update the created task
+PUT {{host}}/task/{{taskId}}
+Content-Type: application/json
+
+{
+  "name": "Do the groceries (updated)",
+  "description": "Milk, eggs, bread, butter",
+  "status": "IN_PROGRESS"
+}
+
+> {%
+    client.test("Status is 200", () => client.assert(response.status === 200));
+    client.test("Status updated", () => client.assert(response.body.status === "IN_PROGRESS"));
+%}
+
+### Delete the created task
+DELETE {{host}}/task/{{taskId}}
+
+> {%
+    client.test("Status is 204", () => client.assert(response.status === 204));
+%}
+
+### Get the deleted task (should be 404 once a @RestControllerAdvice handles RessourceNotFoundException; 500 for now)
+GET {{host}}/task/{{taskId}}
+Accept: application/json
+
+### Get an unknown task
+GET {{host}}/task/999999
+Accept: application/json
+
+### Create with an empty name (should be 400)
+POST {{host}}/task
+Content-Type: application/json
+
+{
+  "name": ""
+}
+
+> {%
+    client.test("Status is 400", () => client.assert(response.status === 400));
+%}
+
+### Create with a name too short (should be 400)
+POST {{host}}/task
+Content-Type: application/json
+
+{
+  "name": "a"
+}
+
+> {%
+    client.test("Status is 400", () => client.assert(response.status === 400));
+%}
+
+### Create with an invalid status (should be 400)
+POST {{host}}/task
+Content-Type: application/json
+
+{
+  "name": "Invalid status",
+  "status": "NOT_A_STATUS"
+}
+
+> {%
+    client.test("Status is 400", () => client.assert(response.status === 400));
+%}
+
+### Update with an empty name (should be 400)
+PUT {{host}}/task/{{taskId}}
+Content-Type: application/json
+
+{
+  "name": ""
+}
+
+> {%
+    client.test("Status is 400", () => client.assert(response.status === 400));
+%}
