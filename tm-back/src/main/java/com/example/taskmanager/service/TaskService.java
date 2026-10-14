@@ -57,7 +57,6 @@ public class TaskService {
         task.setName(request.getName());
         task.setDescription(request.getDescription());
         task.setStatus(request.getStatus());
-        task.setUpdatedAt(LocalDateTime.now());
 
         return this.taskMapper.toDto(this.repository.save(task));
     }
