@@ -1,0 +1,29 @@
+import {Pipe, PipeTransform} from "@angular/core";
+
+/**
+ * Formats a timestamp into a human-readable date
+ */
+@Pipe({
+  name: 'timestampDate',
+  standalone: true
+})
+export class TimestampDatePipe implements PipeTransform {
+  private formatter = new Intl.DateTimeFormat(undefined, {
+    dateStyle: 'short',
+    timeStyle: 'short'
+  })
+
+  transform(value: string | Date | undefined | null): any {
+    if( !value ) {
+      return '';
+    }
+
+    const date: Date = value instanceof Date
+      ? value
+      : new Date(value)
+
+    return isNaN(date.getTime())
+      ? ''
+      : this.formatter.format(date)
+  }
+}

@@ -1,0 +1,12 @@
+@if(undefined !== task) {
+  <td>{{ task.name }}</td>
+  <td>{{ task.description }}</td>
+  <td>{{ task.status }}</td>
+  <td>{{ task.createdAt | timestampDate }}</td>
+  <td>
+    @if(undefined !== task.updatedAt) {
+      {{ task.updatedAt | timestampDate }}
+    }
+  </td>
+  <ng-content />
+}

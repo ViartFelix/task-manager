@@ -1,4 +1,4 @@
-export interface TaskSingleServer {
+export interface SingleRawTask {
   id: number
   name: string
   description?: string
@@ -7,4 +7,4 @@ export interface TaskSingleServer {
   updatedAt?: string
 }
 
-export type TaskRawServerResponse = TaskSingleServer[]
+export type TaskRawServerResponse = SingleRawTask[]

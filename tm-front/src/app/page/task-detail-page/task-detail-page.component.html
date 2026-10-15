@@ -1,0 +1,19 @@
+<div>
+  @if(task() === undefined) {
+    <h1>Loading...</h1>
+  } @else {
+    <h2>Task #{{ id }} <i>'{{ task()?.name }}'</i></h2>
+
+    @if( !!task()?.description ) {
+      <div>
+        <p>Desc:</p>
+        <p>{{ task()?.description }}</p>
+      </div>
+    }
+
+    <hr />
+
+
+
+  }
+</div>
