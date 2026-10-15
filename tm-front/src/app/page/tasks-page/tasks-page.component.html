@@ -1,0 +1,36 @@
+<div>
+  <h1>All tasks</h1>
+
+  @if(tasks() === undefined) {
+    <h2>Loading tasks...</h2>
+  } @else if (tasks()?.length === 0) {
+    <h3>No tasks...</h3>
+  } @else {
+    <table>
+      <thead>
+      <tr>
+        <th>Id</th>
+        <th>Name</th>
+        <th>Description</th>
+        <th>Status</th>
+        <th>Created At</th>
+        <th>Updated At</th>
+      </tr>
+      </thead>
+
+      <tbody>
+        @for (task of tasks(); track task.id) {
+          <tr>
+            <td>{{ task.id }}</td>
+            <td>{{ task.name }}</td>
+            <td>{{ task.description }}</td>
+            <td>{{ task.status }}</td>
+            <td>{{ task.createdAt }}</td>
+            <td>{{ task.updatedAt }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+
+</div>
