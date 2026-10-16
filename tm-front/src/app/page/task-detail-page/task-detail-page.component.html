@@ -4,6 +4,8 @@
   } @else {
     <h2>Task #{{ id }} <i>'{{ task()?.name }}'</i></h2>
 
+    <p>Status: {{ task()?.status }}</p>
+
     @if( !!task()?.description ) {
       <div>
         <p>Desc:</p>
@@ -13,7 +15,16 @@
 
     <hr />
 
+    <div>
+      <p>Created At:</p>
+      <p>{{ task()?.createdAt | timestampDate }}</p>
+    </div>
 
-
+    @if( !!task()?.updatedAt ) {
+      <div>
+        <p>Updated At:</p>
+        <p>{{ task()?.updatedAt | timestampDate }}</p>
+      </div>
+    }
   }
 </div>

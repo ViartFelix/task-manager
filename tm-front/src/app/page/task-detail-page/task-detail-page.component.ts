@@ -1,11 +1,14 @@
 import {Component, inject} from '@angular/core';
 import {ActivatedRoute} from "@angular/router";
 import {TaskService} from "../../service/task.service";
+import {TimestampDatePipe} from "../../core/pipe/TimestampDatePipe";
 
 @Component({
   selector: 'app-task-detail-page',
   standalone: true,
-  imports: [],
+  imports: [
+    TimestampDatePipe
+  ],
   templateUrl: './task-detail-page.component.html',
   styleUrl: './task-detail-page.component.scss'
 })
