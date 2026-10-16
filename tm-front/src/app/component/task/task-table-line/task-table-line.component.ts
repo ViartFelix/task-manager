@@ -1,6 +1,6 @@
 import {Component, Input} from '@angular/core';
 import {SingleRawTask} from "../../../core/model/task";
-import {TimestampDatePipe} from "../../../core/pipe/TimestampDatePipe";
+import {TimestampDatePipe} from "../../../core/pipe/timestamp-date-pipe";
 
 @Component({
   selector: 'tr[app-task-table-line]',

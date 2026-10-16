@@ -41,7 +41,7 @@ export class TaskCreateFormComponent {
 
   public readonly taskService = inject(TaskService)
 
-  public readonly submit = output<TaskCreateFormPayload>()
+  public readonly taskSubmit = output<TaskCreateFormPayload>()
 
   public onSubmit() {
     if( this.taskForm.invalid ) {
@@ -50,13 +50,9 @@ export class TaskCreateFormComponent {
       return;
     }
 
-    // see enumValidator
-    const taskStatusEnum: TaskStatus = this.taskService
-      .getTaskStatusEnumFromStr(this.taskForm.controls.status.value as string) as TaskStatus
-
     const data: TaskCreateFormPayload = {
       name: this.taskForm.controls.name.value as string,
-      status: taskStatusEnum,
+      status: this.taskForm.controls.status.value as TaskStatus,
     }
 
     const desc: string | null = this.taskForm.controls.description.value
@@ -64,5 +60,7 @@ export class TaskCreateFormComponent {
     if( null !== desc && 0 !== desc.length ) {
       data.description = desc
     }
+
+    this.taskSubmit.emit(data)
   }
 }
