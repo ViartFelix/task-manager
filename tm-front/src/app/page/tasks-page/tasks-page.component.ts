@@ -1,12 +1,14 @@
 import {Component, inject} from '@angular/core';
 import {TaskService} from "../../service/task.service";
 import {TaskTableComponent} from "../../component/task/task-table/task-table.component";
+import {RouterLink} from "@angular/router";
 
 @Component({
   selector: 'app-tasks-page',
   standalone: true,
   imports: [
-    TaskTableComponent
+    TaskTableComponent,
+    RouterLink,
   ],
   templateUrl: './tasks-page.component.html',
   styleUrl: './tasks-page.component.scss'

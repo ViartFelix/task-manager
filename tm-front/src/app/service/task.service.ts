@@ -3,6 +3,7 @@ import {HttpClient} from "@angular/common/http";
 import {SingleRawTask, TaskRawServerResponse} from "../core/model/task";
 import {SERVER_PORT} from "../consts";
 import {Observable, tap} from "rxjs";
+import {TaskStatus, TaskStatusOrder} from "../core/enum/model/task-status";
 
 @Injectable({
   providedIn: 'root'
@@ -24,5 +25,37 @@ export class TaskService {
     return this.http.get<SingleRawTask>(`${this.url}/task/${id}`).pipe(
       tap(res => this.singleTaskResponse.set(res))
     )
+  }
+
+  /**
+   * TaskStatus -> string
+   * @param status
+   */
+  public getTaskStatusString(status: TaskStatus): string {
+    switch (status) {
+      case TaskStatus.TODO:
+        return 'todo';
+      case TaskStatus.IN_PROGRESS:
+        return 'in progress';
+      case TaskStatus.IN_REVIEW:
+        return 'in review'
+      case TaskStatus.DONE:
+        return 'done';
+    }
+  }
+
+  /**
+   * string -> TaskStatus (or undefined if the string doesn't match any)
+   * @param status
+   */
+  public getTaskStatusEnumFromStr(status: string): TaskStatus | undefined {
+    const res = Object.entries(TaskStatus)
+      .find(([_, str]) => str === status)
+
+    if( undefined === res ) {
+      return undefined;
+    }
+
+    return res[0] as TaskStatus
   }
 }

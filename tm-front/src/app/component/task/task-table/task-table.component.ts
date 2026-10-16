@@ -17,6 +17,6 @@ export class TaskTableComponent {
   private router = inject(Router);
 
   public onSeeButtonClick(id: number) {
-    this.router.navigate(['/task', id])
+    this.router.navigate(['task', id])
   }
 }
