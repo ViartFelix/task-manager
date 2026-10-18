@@ -4,14 +4,15 @@ import {
   TaskCreateFormPayload
 } from "../../component/task/task-create-form/task-create-form.component";
 import {TaskService} from "../../service/task.service";
-import {Router} from "@angular/router";
+import {Router, RouterLink} from "@angular/router";
 import {SingleRawTask} from "../../core/model/task";
 
 @Component({
   selector: 'app-task-create-page',
   standalone: true,
   imports: [
-    TaskCreateFormComponent
+    TaskCreateFormComponent,
+    RouterLink
   ],
   templateUrl: './task-create-page.component.html',
   styleUrl: './task-create-page.component.scss'

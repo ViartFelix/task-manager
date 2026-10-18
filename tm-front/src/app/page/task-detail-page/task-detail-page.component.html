@@ -3,6 +3,8 @@
     <a routerLink="../">Back</a>
   </div>
 
+  <hr />
+
   @if(task() === undefined) {
     <h1>Loading...</h1>
   } @else {
@@ -31,4 +33,8 @@
       </div>
     }
   }
+
+  <hr />
+
+  <a routerLink="./update">Update</a>
 </div>

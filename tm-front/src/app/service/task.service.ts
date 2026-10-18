@@ -32,6 +32,10 @@ export class TaskService {
     return this.http.post<SingleRawTask>(`${this.url}/task`, task)
   }
 
+  public updateTask(id: number, task: TaskCreateFormPayload): Observable<SingleRawTask> {
+    return this.http.put<SingleRawTask>(`${this.url}/task/${id}`, task)
+  }
+
   /**
    * TaskStatus -> string
    * @param status

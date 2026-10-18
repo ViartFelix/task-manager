@@ -1,4 +1,4 @@
-import {Component, inject, output} from '@angular/core';
+import {Component, inject, input, output} from '@angular/core';
 import {FormControl, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
 import {TaskStatus, TaskStatusOrder} from "../../../core/enum/model/task-status";
 import {TaskService} from "../../../service/task.service";
@@ -6,11 +6,15 @@ import {TitleCasePipe} from "@angular/common";
 import {enumValidator} from "../../../core/validator/enum-validator";
 import {InputErrorDisplayComponent} from "../../form/input-error-display/input-error-display.component";
 
+// Output from this form.
 export interface TaskCreateFormPayload {
   name: string,
   description?: string,
   status: TaskStatus,
 }
+
+// Form input (base values from the parent)
+export interface TaskCreateFormInputPayload extends TaskCreateFormPayload {}
 
 @Component({
   selector: 'app-task-create-form',
@@ -24,6 +28,12 @@ export interface TaskCreateFormPayload {
   styleUrl: './task-create-form.component.scss'
 })
 export class TaskCreateFormComponent {
+  public readonly initial = input<TaskCreateFormInputPayload>({
+    name: '',
+    description: '',
+    status: TaskStatus.TODO,
+  })
+
   public taskForm = new FormGroup({
     name: new FormControl('', [
       Validators.required,
@@ -45,7 +55,11 @@ export class TaskCreateFormComponent {
 
   public readonly taskSubmit = output<TaskCreateFormPayload>()
 
-  public onSubmit() {
+  ngOnInit(): void {
+    this.taskForm.patchValue(this.initial())
+  }
+
+  public onSubmit(): void {
     if( this.taskForm.invalid ) {
       this.taskForm.markAllAsTouched()
       this.taskForm.updateValueAndValidity()
@@ -57,14 +71,12 @@ export class TaskCreateFormComponent {
       status: this.taskForm.controls.status.value as TaskStatus,
     }
 
-    const desc: string | null = this.taskForm.controls.description.value
+    const desc: string | null | undefined = this.taskForm.controls.description.value
 
-    if( null !== desc && 0 !== desc.length ) {
+    if( null !== desc && undefined !== desc && 0 !== desc.length ) {
       data.description = desc
     }
 
     this.taskSubmit.emit(data)
   }
-
-  protected readonly Object = Object;
 }

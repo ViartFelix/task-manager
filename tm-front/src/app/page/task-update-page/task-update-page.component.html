@@ -1,0 +1,11 @@
+<div>
+  <a routerLink="../">Go Back</a>
+
+  <hr />
+
+  @if( task(); as task ) {
+    <app-task-create-form (taskSubmit)="onTaskUpdateSubmit($event)" [initial]="task"></app-task-create-form>
+  } @else {
+    <h1>Loading...</h1>
+  }
+</div>
