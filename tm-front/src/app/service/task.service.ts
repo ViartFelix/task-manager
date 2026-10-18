@@ -28,6 +28,10 @@ export class TaskService {
     )
   }
 
+  public createTask(task: TaskCreateFormPayload): Observable<SingleRawTask> {
+    return this.http.post<SingleRawTask>(`${this.url}/task`, task)
+  }
+
   /**
    * TaskStatus -> string
    * @param status
@@ -47,7 +51,6 @@ export class TaskService {
 
   /**
    * string -> TaskStatus (or undefined if the string doesn't match any)
-   * @param status
    */
   public getTaskStatusEnumFromStr(status: string): TaskStatus | undefined {
     const res = Object.entries(TaskStatus)
@@ -58,9 +61,5 @@ export class TaskService {
     }
 
     return res[0] as TaskStatus
-  }
-
-  public createTask(task: TaskCreateFormPayload): Observable<SingleRawTask> {
-    return this.http.post<SingleRawTask>(`${this.url}/task`, task)
   }
 }
