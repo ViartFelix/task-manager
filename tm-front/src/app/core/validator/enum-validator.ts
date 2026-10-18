@@ -10,8 +10,9 @@ export function enumValidator<T extends object>(object: T): ValidatorFn {
     return allCases.includes(control.value)
       ? null
       : {
-        message: {
-          value: `This is not a valid choice.`
+        enumValidator: {
+          allowedValues: allCases,
+          actualValue: control.value,
         }
       }
   }

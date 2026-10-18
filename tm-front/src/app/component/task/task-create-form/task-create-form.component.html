@@ -3,11 +3,13 @@
     <label>
       Name
       <input type="text" formControlName="name" />
+      <app-input-error-display [field]="taskForm.controls.name" />
     </label>
 
     <label>
       Description
       <textarea formControlName="description"></textarea>
+      <app-input-error-display [field]="taskForm.controls.description" />
     </label>
 
     <label>
@@ -19,6 +21,7 @@
           </option>
         }
       </select>
+      <app-input-error-display [field]="taskForm.controls.status" />
     </label>
 
     <div class="button-wrapper">

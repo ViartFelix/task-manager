@@ -4,6 +4,7 @@ import {TaskStatus, TaskStatusOrder} from "../../../core/enum/model/task-status"
 import {TaskService} from "../../../service/task.service";
 import {TitleCasePipe, UpperCasePipe} from "@angular/common";
 import {enumValidator} from "../../../core/validator/enum-validator";
+import {InputErrorDisplayComponent} from "../../form/input-error-display/input-error-display.component";
 
 export interface TaskCreateFormPayload {
   name: string,
@@ -16,7 +17,8 @@ export interface TaskCreateFormPayload {
   standalone: true,
   imports: [
     ReactiveFormsModule,
-    TitleCasePipe
+    TitleCasePipe,
+    InputErrorDisplayComponent
   ],
   templateUrl: './task-create-form.component.html',
   styleUrl: './task-create-form.component.scss'
@@ -47,6 +49,7 @@ export class TaskCreateFormComponent {
     if( this.taskForm.invalid ) {
       console.warn("taskForm is not valid !")
       this.taskForm.markAllAsTouched()
+      this.taskForm.updateValueAndValidity()
       return;
     }
 
@@ -63,4 +66,6 @@ export class TaskCreateFormComponent {
 
     this.taskSubmit.emit(data)
   }
+
+  protected readonly Object = Object;
 }
