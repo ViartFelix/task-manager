@@ -21,9 +21,6 @@ export class TaskCreatePageComponent {
   private readonly router = inject(Router)
 
   public onTaskCreateSubmit(data: TaskCreateFormPayload): void {
-    /**
-     * @FIXME: When the status is "in review", the sent value is "in_reIN_REVIEWview"
-     */
     this.taskService.createTask(data).subscribe({
       next: (task: SingleRawTask) => this.router.navigate(['task', task.id]),
       error: (err) => console.warn("Error on sending task create", err)
