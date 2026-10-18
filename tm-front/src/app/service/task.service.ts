@@ -36,6 +36,10 @@ export class TaskService {
     return this.http.put<SingleRawTask>(`${this.url}/task/${id}`, task)
   }
 
+  public deleteOneTask(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.url}/task/${id}`)
+  }
+
   /**
    * TaskStatus -> string
    * @param status
