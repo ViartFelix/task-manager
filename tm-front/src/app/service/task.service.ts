@@ -4,7 +4,7 @@ import {SingleRawTask, TaskRawServerResponse} from "../core/model/task";
 import {SERVER_PORT} from "../consts";
 import {Observable, tap} from "rxjs";
 import {TaskStatus, TaskStatusOrder} from "../core/enum/model/task-status";
-import {TaskCreateFormPayload} from "../component/task/task-create-form/task-create-form.component";
+import {TaskRessourceFormPayload} from "../component/task/task-ressource-form/task-ressource-form.component";
 
 @Injectable({
   providedIn: 'root'
@@ -28,11 +28,11 @@ export class TaskService {
     )
   }
 
-  public createTask(task: TaskCreateFormPayload): Observable<SingleRawTask> {
+  public createTask(task: TaskRessourceFormPayload): Observable<SingleRawTask> {
     return this.http.post<SingleRawTask>(`${this.url}/task`, task)
   }
 
-  public updateTask(id: number, task: TaskCreateFormPayload): Observable<SingleRawTask> {
+  public updateTask(id: number, task: TaskRessourceFormPayload): Observable<SingleRawTask> {
     return this.http.put<SingleRawTask>(`${this.url}/task/${id}`, task)
   }
 

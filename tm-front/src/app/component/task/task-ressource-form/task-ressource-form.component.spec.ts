@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { TaskCreateFormComponent } from './task-create-form.component';
+import { TaskRessourceFormComponent } from './task-ressource-form.component';
 
 describe('TaskCreateFormComponent', () => {
-  let component: TaskCreateFormComponent;
-  let fixture: ComponentFixture<TaskCreateFormComponent>;
+  let component: TaskRessourceFormComponent;
+  let fixture: ComponentFixture<TaskRessourceFormComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TaskCreateFormComponent]
+      imports: [TaskRessourceFormComponent]
     })
     .compileComponents();
-    
-    fixture = TestBed.createComponent(TaskCreateFormComponent);
+
+    fixture = TestBed.createComponent(TaskRessourceFormComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

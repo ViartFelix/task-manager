@@ -7,14 +7,14 @@ import {enumValidator} from "../../../core/validator/enum-validator";
 import {InputErrorDisplayComponent} from "../../form/input-error-display/input-error-display.component";
 
 // Output from this form.
-export interface TaskCreateFormPayload {
+export interface TaskRessourceFormPayload {
   name: string,
   description?: string,
   status: TaskStatus,
 }
 
 // Form input (base values from the parent)
-export interface TaskCreateFormInputPayload extends TaskCreateFormPayload {}
+export interface TaskRessourceFormInputPayload extends TaskRessourceFormPayload {}
 
 @Component({
   selector: 'app-task-create-form',
@@ -24,11 +24,11 @@ export interface TaskCreateFormInputPayload extends TaskCreateFormPayload {}
     TitleCasePipe,
     InputErrorDisplayComponent
   ],
-  templateUrl: './task-create-form.component.html',
-  styleUrl: './task-create-form.component.scss'
+  templateUrl: './task-ressource-form.component.html',
+  styleUrl: './task-ressource-form.component.scss'
 })
-export class TaskCreateFormComponent {
-  public readonly initial = input<TaskCreateFormInputPayload>({
+export class TaskRessourceFormComponent {
+  public readonly initial = input<TaskRessourceFormInputPayload>({
     name: '',
     description: '',
     status: TaskStatus.TODO,
@@ -53,7 +53,7 @@ export class TaskCreateFormComponent {
 
   public readonly taskService = inject(TaskService)
 
-  public readonly taskSubmit = output<TaskCreateFormPayload>()
+  public readonly taskSubmit = output<TaskRessourceFormPayload>()
 
   ngOnInit(): void {
     this.taskForm.patchValue(this.initial())
@@ -66,7 +66,7 @@ export class TaskCreateFormComponent {
       return;
     }
 
-    const data: TaskCreateFormPayload = {
+    const data: TaskRessourceFormPayload = {
       name: this.taskForm.controls.name.value as string,
       status: this.taskForm.controls.status.value as TaskStatus,
     }
