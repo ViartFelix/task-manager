@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { TaskRessourceFormComponent } from './task-ressource-form.component';
+import {TestProviders} from "../../../test/test-providers";
 
 describe('TaskCreateFormComponent', () => {
   let component: TaskRessourceFormComponent;
@@ -8,7 +9,8 @@ describe('TaskCreateFormComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TaskRessourceFormComponent]
+      imports: [TaskRessourceFormComponent],
+      providers: [...TestProviders],
     })
     .compileComponents();
 
