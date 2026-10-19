@@ -1,0 +1,17 @@
+<div>
+  <h1>All tasks</h1>
+
+  <hr />
+
+  <div>
+    <a routerLink="/task/create">Create Task</a>
+  </div>
+
+  <hr />
+
+  @if(tasks() === undefined) {
+    <h2>Loading tasks...</h2>
+  } @else {
+    <app-task-table [tasks]="tasks()"></app-task-table>
+  }
+</div>

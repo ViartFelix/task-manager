@@ -1,0 +1,33 @@
+<div>
+  <form [formGroup]="taskForm" (ngSubmit)="onSubmit()">
+    <label>
+      Name
+      <input type="text" formControlName="name" />
+      <app-input-error-display [field]="taskForm.controls.name" />
+    </label>
+
+    <label>
+      Description
+      <textarea formControlName="description"></textarea>
+      <app-input-error-display [field]="taskForm.controls.description" />
+    </label>
+
+    <label>
+      Status
+      <select formControlName="status">
+        @for (status of taskStatusOrder; track status) {
+          <option [value]="status">
+            {{ taskService.getTaskStatusString(status) | titlecase }}
+          </option>
+        }
+      </select>
+      <app-input-error-display [field]="taskForm.controls.status" />
+    </label>
+
+    <div class="button-wrapper">
+      <button type="submit" [disabled]="!taskForm.valid">
+        Create !
+      </button>
+    </div>
+  </form>
+</div>

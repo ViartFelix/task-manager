@@ -1,0 +1,28 @@
+@if(undefined === tasks || 0 === tasks.length) {
+  <h1>No tasks... for now</h1>
+} @else {
+  <table>
+    <thead>
+    <tr>
+      <th>Name</th>
+      <th>Description</th>
+      <th>Status</th>
+      <th>Created At</th>
+      <th>Updated At</th>
+      <th>Actions</th>
+    </tr>
+    </thead>
+
+    <tbody>
+      @for (task of tasks; track task.id) {
+        <tr app-task-table-line [task]="task">
+          <td>
+            <button (click)="onSeeButtonClick(task.id)">
+              See
+            </button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}
