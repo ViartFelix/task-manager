@@ -37,10 +37,6 @@ public class TaskService {
         return this.taskMapper.toDto(foundTask);
     }
 
-    public ReadTaskDto findTask(Integer id) throws RessourceNotFoundException {
-        return this.findTask(id.intValue());
-    }
-
     @Transactional
     public ReadTaskDto createTask(CreateTaskDto request) {
         Task task = this.taskMapper.toEntity(request);
