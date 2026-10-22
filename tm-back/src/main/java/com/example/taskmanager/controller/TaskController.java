@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -28,9 +29,13 @@ public class TaskController {
 
     @GetMapping(value = "/{id}")
     public ResponseEntity<ReadTaskDto> getOneTask(@PathVariable Long id) throws RessourceNotFoundException {
-        ReadTaskDto task = this.taskService.findTask(id.intValue());
+        try {
+            ReadTaskDto task = this.taskService.findTask(id.intValue());
 
-        return ResponseEntity.status(HttpStatus.OK).body(task);
+            return ResponseEntity.status(HttpStatus.OK).body(task);
+        } catch (RessourceNotFoundException e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "The task with ID " + id + " does not exist.");
+        }
     }
 
     @PostMapping
@@ -45,15 +50,23 @@ public class TaskController {
             @Valid @RequestBody UpdateTaskDto request,
             @PathVariable Long id
     ) throws RessourceNotFoundException {
-        ReadTaskDto updated = this.taskService.updateTask(id.intValue(), request);
+        try {
+            ReadTaskDto updated = this.taskService.updateTask(id.intValue(), request);
 
-        return ResponseEntity.status(HttpStatus.OK).body(updated);
+            return ResponseEntity.status(HttpStatus.OK).body(updated);
+        } catch (RessourceNotFoundException e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "The task with ID " + id + " does not exist.");
+        }
     }
 
     @DeleteMapping(value = "/{id}")
     public ResponseEntity<Void> deleteOneTask(@PathVariable Long id) throws RessourceNotFoundException {
-        this.taskService.deleteTask(id.intValue());
+        try {
+            this.taskService.deleteTask(id.intValue());
 
-        return ResponseEntity.noContent().build();
+            return ResponseEntity.noContent().build();
+        } catch (RessourceNotFoundException e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "The task with ID " + id + " does not exist.");
+        }
     }
 }
