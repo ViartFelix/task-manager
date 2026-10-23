@@ -1,8 +1,8 @@
 @if( getFieldErrors(field()); as errors ) {
   @if( 0 !== errors.length ) {
-    <ul>
+    <ul data-testid="error-list">
       @for (error of errors; track error) {
-        <li>{{ error }}</li>
+        <li data-testid="error-list-item">{{ error }}</li>
       }
     </ul>
   }
