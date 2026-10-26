@@ -5,10 +5,10 @@ import {
 } from './task-ressource-form.component';
 import {TestProviders} from "../../../test/test-providers";
 import {OutputRefSubscription} from "@angular/core";
-import {FormGroup} from "@angular/forms";
+import {FormControl, FormGroup} from "@angular/forms";
 import {
   DEFAULT_FIELDS_VALUES_DICT,
-  TASK_FORM_CASES,
+  TASK_FORM_CASES, TASK_FORM_INVALID_CASES, TASK_FORM_VALID_CASES,
   TaskFormFields,
   TEST_ID_KEY_NAME_DICT
 } from './task-ressource-form.component.mocks';
@@ -165,23 +165,41 @@ describe('TaskCreateFormComponent', () => {
   })
 
   describe('validation', () => {
-    describe('name', () => {
-      it.todo('should be invalid when empty (required)')
-      it.todo('should be invalid with 1 character (minLength 2)')
-      it.todo('should be valid with 2 characters')
-      it.todo('should be valid with 255 characters')
-      it.todo('should be invalid with 256 characters (maxLength 255)')
+    beforeEach(() => {
+      fixture.detectChanges()
     })
 
-    describe('description', () => {
-      it.todo('should be valid when empty (optional)')
-      it.todo('should be valid with 2048 characters')
-      it.todo('should be invalid with 2049 characters (maxLength 2048)')
+    describe.each(Object.keys(TASK_FORM_INVALID_CASES))
+    ('invalid cases for field %s', (control: string) => {
+
+      it.each(TASK_FORM_INVALID_CASES[control as keyof TaskFormFields])
+      ('should be invalid $case', ({ value, error }) => {
+
+        const group: FormGroup = component.taskForm
+        const targetControl: FormControl  = group.controls[control as keyof TaskFormFields] as FormControl
+
+        targetControl.setValue(value)
+        group.updateValueAndValidity()
+        fixture.detectChanges()
+
+        expect(targetControl.hasError(error)).toBe(true)
+      })
     })
 
-    describe('status', () => {
-      it.todo('should be invalid when null (required)')
-      it.todo('should be invalid with a value that is not a TaskStatus (enumValidator)')
+    describe.each(Object.keys(TASK_FORM_VALID_CASES))
+    ('valid cases for field %s', (control: string) => {
+
+      it.each(TASK_FORM_VALID_CASES[control as keyof TaskFormFields])
+      ('should be valid $case', ({ value }) => {
+
+        const group: FormGroup = component.taskForm
+        const targetControl: FormControl  = group.controls[control as keyof TaskFormFields] as FormControl
+
+        targetControl.setValue(value)
+        fixture.detectChanges()
+
+        expect(targetControl.errors).toBeNull()
+      })
     })
   })
 

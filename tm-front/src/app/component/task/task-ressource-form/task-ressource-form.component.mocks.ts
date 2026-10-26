@@ -3,6 +3,7 @@ import {
   TaskRessourceFormInputPayload, TaskRessourceFormPayload,
 } from "./task-ressource-form.component";
 import {TaskStatus} from "../../../core/enum/model/task-status";
+import {ValidationErrorKey} from "../../../core/type/validation-error-key";
 
 export type TaskFormFields = ReturnType<TaskRessourceFormComponent['taskForm']['getRawValue']>
 
@@ -120,3 +121,45 @@ export const TASK_FORM_CASES: TaskFormTestCases = [
     }
   }
 ]
+
+export type TaskFormSingleInvalidCase = {case: string, value: any, error: ValidationErrorKey}
+export type TaskFormAllInvalidCases = Record<keyof TaskFormFields, TaskFormSingleInvalidCase[]>
+
+/**
+ * Test cases for an invalid form.
+ */
+export const TASK_FORM_INVALID_CASES: TaskFormAllInvalidCases = {
+  name: [
+    { case: 'when empty (required)', value: '', error: 'required' },
+    { case: 'when null (required)', value: null, error: 'required' },
+    { case: 'with 1 character (minLength 2)', value: 'a', error: 'minlength' },
+    { case: 'with 256 characters (maxLength 255)', value: 'a'.repeat(256), error: 'maxlength' },
+  ],
+  description: [
+    { case: 'with 2049 characters (maxLength 2048)', value: 'a'.repeat(2049), error: 'maxlength' },
+  ],
+  status: [
+    { case: 'when null (required)', value: null, error: 'required' },
+    { case: 'with a value that is not a TaskStatus (enumValidator)', value: 'NOT_A_STATUS', error: 'enumValidator' },
+  ]
+}
+
+export type TaskFormSingleValidCase = {case: string, value: any}
+export type TaskFormAllValidCases = Record<keyof TaskFormFields, TaskFormSingleValidCase[]>
+
+/**
+ * Test cases for a valid form (edge cases too)
+ */
+export const TASK_FORM_VALID_CASES: TaskFormAllValidCases = {
+  name: [
+    { case: 'with 2 characters (minLength 2)', value: 'ab' },
+    { case: 'with 255 characters (maxLength 255)', value: 'a'.repeat(255) },
+  ],
+  description: [
+    { case: 'when empty (optional)', value: '' },
+    { case: 'when null (optional)', value: null },
+    { case: 'with 2048 characters (maxLength 2048)', value: 'a'.repeat(2048) },
+  ],
+  status: Object.values(TaskStatus)
+    .map((status) => ({ case: `with the ${status} status`, value: status })),
+}
