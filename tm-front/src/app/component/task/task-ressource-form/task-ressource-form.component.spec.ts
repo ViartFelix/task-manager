@@ -1,8 +1,19 @@
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-
-import {TaskRessourceFormComponent, TaskRessourceFormInputPayload} from './task-ressource-form.component';
+import {
+  TaskRessourceFormComponent,
+  TaskRessourceFormPayload
+} from './task-ressource-form.component';
 import {TestProviders} from "../../../test/test-providers";
+import {OutputRefSubscription} from "@angular/core";
+import {FormGroup} from "@angular/forms";
+import {
+  DEFAULT_FIELDS_VALUES_DICT,
+  TASK_FORM_CASES,
+  TaskFormFields,
+  TEST_ID_KEY_NAME_DICT
+} from './task-ressource-form.component.mocks';
 import {TaskStatus} from "../../../core/enum/model/task-status";
+import {typeInto} from "../../../test/helper/dom-helpers";
 
 describe('TaskCreateFormComponent', () => {
   let component: TaskRessourceFormComponent;
@@ -27,41 +38,37 @@ describe('TaskCreateFormComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe("methods", () => {
-    /* Un-comment when writing the tests (creates errors while there are no tests present.)
-    beforeEach(() => {
-      fixture.detectChanges();
-    })
-     */
-  })
-
   describe("on creation", () => {
-    describe.each<{name: string, initial: TaskRessourceFormInputPayload}>([
-      {
-        name: 'without a description',
-        initial: {
-          name: 'i am a task !',
-          status: TaskStatus.TODO,
-        }
-      }, {
-        name: 'with a valid description',
-        initial: {
-          name: 'i am another task !',
-          status: TaskStatus.IN_REVIEW,
-          description: 'I am a description, hello !',
-        }
-      }
-    ])('initial values ($name)', ({ initial }) => {
+    it.todo('should not update the form when the initial input changes after init')
+
+    describe('without an initial input', () => {
+      it('should use the default values (empty name and description, TODO status)', () => {
+        const group = component.taskForm
+
+        const entries = Object.entries(DEFAULT_FIELDS_VALUES_DICT) as [keyof TaskFormFields, any][]
+
+        entries.forEach(([field, expected]) => {
+          expect(group.controls[field].getRawValue()).toBe(expected)
+        })
+      })
+
+      it('should create an invalid form (name is required)', () => {
+        const group = component.taskForm
+
+        expect(group.valid).toBe(false)
+        expect(group.controls.name.valid).toBe(false)
+      })
+    })
+
+    describe.each(TASK_FORM_CASES)
+    ('initial values ($name)', ({ initial, expected }) => {
       beforeEach(() => {
         fixture.componentRef.setInput('initial', initial)
         fixture.detectChanges()
       })
 
       it(`should set the initial values on the form group`, () => {
-        expect(component.taskForm.getRawValue()).toEqual({
-          ...initial,
-          description: initial.description ?? ''
-        })
+        expect(component.taskForm.getRawValue()).toEqual(expected.fields)
       });
 
 
@@ -69,34 +76,154 @@ describe('TaskCreateFormComponent', () => {
         const root: HTMLFormElement = getHtmlRoot();
 
         const nameInput: HTMLInputElement = root.querySelector('[data-testid="input-name-target"]')!
-        expect(nameInput.value).toBe(initial.name)
+        expect(nameInput.value).toBe(expected.fields["name"])
 
         const descriptionInput: HTMLTextAreaElement = root.querySelector('[data-testid="input-description-target"]')!
-        expect(descriptionInput.value).toBe(initial.description ?? '')
+        expect(descriptionInput.value).toBe(expected.fields["description"] ?? '')
 
         const statusInput: HTMLSelectElement = root.querySelector('[data-testid="input-status-target"]')!
-        expect(statusInput.value).toBe(initial.status)
+        expect(statusInput.value).toBe(expected.fields["status"])
       });
     })
   })
 
-  describe('output', () => {
-    /* Un-comment when writing the tests (creates errors while there are no tests present.)
+  describe('component output events', () => {
     beforeEach(() => {
       fixture.detectChanges();
     })
-     */
 
-    describe('on submit', () => {
+    describe('on form submit', () => {
+      let submitButton: HTMLButtonElement;
+      let subscription: OutputRefSubscription;
+      let emitted: TaskRessourceFormPayload | undefined = undefined;
 
+      beforeEach(() => {
+        submitButton = fixture.nativeElement.querySelector('[data-testid="form-submit-button"]')!
+        subscription = component.taskSubmit.subscribe(d => emitted = d)
+      })
+
+      afterEach(() => {
+        subscription.unsubscribe()
+        emitted = undefined
+      })
+
+      describe('when the form is invalid', () => {
+        beforeEach(() => {
+          // 'name' field is required
+          component.taskForm.get('name')!.setValue('')
+        })
+
+        it('should not emit anything when the form is invalid', () => {
+          submitButton.click()
+          expect(emitted).toBeUndefined()
+        });
+
+        it('should mark all fields as touched', () => {
+          const group: FormGroup = component.taskForm
+          const controlsNames: string[] = Object.keys(group.controls)
+
+          controlsNames.forEach((name) => {
+            expect(group.get(name)!.touched).toBe(false)
+          })
+
+          submitButton.click()
+          expect(group.valid).toBe(false)
+
+          controlsNames.forEach((name) => {
+            expect(group.get(name)!.touched).toBe(true)
+          })
+        })
+      })
+
+      describe('when the form is valid', () => {
+        it.each(TASK_FORM_CASES)
+        ('should emit the correct data ($name)', ({ initial, expected }) => {
+          component.taskForm.patchValue(initial)
+          submitButton.click()
+
+          expect(emitted).toStrictEqual(expected.output)
+        });
+
+        it('should emit the values typed by the user in the html fields', () => {
+          // manually set the values of the fields
+          const root: HTMLFormElement = getHtmlRoot()
+
+          typeInto(root, 'input-name-target', 'say hello to the cat')
+          typeInto(root, 'input-description-target', 'i am the description')
+          typeInto(root, 'input-status-target', TaskStatus.IN_REVIEW, 'change')
+
+          submitButton.click()
+
+          expect(emitted).toStrictEqual({
+            name: 'say hello to the cat',
+            description: 'i am the description',
+            status: TaskStatus.IN_REVIEW
+          } as TaskRessourceFormPayload)
+        })
+      })
+    })
+  })
+
+  describe('validation', () => {
+    describe('name', () => {
+      it.todo('should be invalid when empty (required)')
+      it.todo('should be invalid with 1 character (minLength 2)')
+      it.todo('should be valid with 2 characters')
+      it.todo('should be valid with 255 characters')
+      it.todo('should be invalid with 256 characters (maxLength 255)')
+    })
+
+    describe('description', () => {
+      it.todo('should be valid when empty (optional)')
+      it.todo('should be valid with 2048 characters')
+      it.todo('should be invalid with 2049 characters (maxLength 2048)')
+    })
+
+    describe('status', () => {
+      it.todo('should be invalid when null (required)')
+      it.todo('should be invalid with a value that is not a TaskStatus (enumValidator)')
     })
   })
 
   describe("html", () => {
-    /* Un-comment when writing the tests (creates errors while there are no tests present.)
     beforeEach(() => {
-      fixture.detectChanges();
+      fixture.detectChanges()
     })
-     */
+
+    describe.each(TASK_FORM_CASES)
+    ('initial value ($name)', ({ initial, expected }) => {
+
+      it('should set the fields values to the initial values', () => {
+        component.taskForm.patchValue(initial)
+        fixture.detectChanges()
+
+        const html: HTMLFormElement = getHtmlRoot();
+
+        const entries: [keyof TaskFormFields, string][] = Object.entries(TEST_ID_KEY_NAME_DICT) as [keyof TaskFormFields, string][]
+
+        entries.forEach(([expectedObjKey, dataIdName]) => {
+          const control: HTMLInputElement = html.querySelector(`[data-testid='${dataIdName}']`)!
+          const expectedValue = (expected.fields[expectedObjKey] as string)
+          expect(control.value).toBe(expectedValue ?? '')
+        })
+      });
+    })
+
+    describe('status select', () => {
+      it.todo('should render one option per status, in the TaskStatusOrder order')
+      it.todo('should display the status labels from the task service, in title case')
+    })
+
+    describe('user input', () => {
+      it.todo('should update the name control when typing in the name input')
+      it.todo('should update the description control when typing in the description textarea')
+      it.todo('should update the status control when selecting another option')
+    })
+
+    describe('error display', () => {
+      it.todo('should not display any error before the user interacts with the form')
+      it.todo('should display the errors of the invalid fields after submitting an invalid form')
+      it.todo('should not display errors for valid fields after submitting an invalid form')
+    })
   })
 });

@@ -55,13 +55,18 @@ export class TaskRessourceFormComponent implements OnInit {
   public readonly taskSubmit = output<TaskRessourceFormPayload>()
 
   ngOnInit(): void {
-    this.taskForm.patchValue(this.initial())
+    const initial = this.initial()
+    this.taskForm.patchValue({
+      ...initial,
+      // empty string here because in the tests description can be undefined
+      // which is not acceptable as a type and to resolve a faulty test.
+      description: initial.description ?? ''
+    })
   }
 
   public onSubmit(): void {
     if( this.taskForm.invalid ) {
       this.taskForm.markAllAsTouched()
-      this.taskForm.updateValueAndValidity()
       return;
     }
 
