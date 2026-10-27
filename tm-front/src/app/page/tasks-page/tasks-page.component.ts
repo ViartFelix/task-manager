@@ -1,7 +1,8 @@
-import {Component, inject} from '@angular/core';
+import {Component, inject, signal} from '@angular/core';
 import {TaskService} from "../../service/task.service";
 import {TaskTableComponent} from "../../component/task/task-table/task-table.component";
 import {RouterLink} from "@angular/router";
+import {TaskRawServerResponse} from "../../core/model/task";
 
 @Component({
   selector: 'app-tasks-page',
@@ -15,10 +16,11 @@ import {RouterLink} from "@angular/router";
 })
 export class TasksPageComponent {
   private taskService: TaskService = inject(TaskService);
-  public tasks = this.taskService.tasksResponse
+  public tasks = signal<undefined | TaskRawServerResponse>(undefined)
 
   ngOnInit(): void {
     this.taskService.getAllTasks().subscribe({
+      next: (r) => this.tasks.set(r),
       error: (e) => console.error(e)
     })
   }
