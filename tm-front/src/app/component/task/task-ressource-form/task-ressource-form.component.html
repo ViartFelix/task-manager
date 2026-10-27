@@ -2,25 +2,25 @@
   <label>
     Name
     <input data-testid="input-name-target" type="text" formControlName="name" />
-    <app-input-error-display [field]="taskForm.controls.name" />
+    <app-input-error-display data-testid="input-name-error-display" [field]="taskForm.controls.name" />
   </label>
 
   <label>
     Description
     <textarea data-testid="input-description-target" formControlName="description"></textarea>
-    <app-input-error-display [field]="taskForm.controls.description" />
+    <app-input-error-display data-testid="input-description-error-display" [field]="taskForm.controls.description" />
   </label>
 
   <label>
     Status
     <select data-testid="input-status-target" formControlName="status">
       @for (status of taskStatusOrder; track status) {
-        <option [value]="status">
+        <option [value]="status" data-testid="input-status-option">
           {{ taskService.getTaskStatusString(status) | titlecase }}
         </option>
       }
     </select>
-    <app-input-error-display [field]="taskForm.controls.status" />
+    <app-input-error-display data-testid="input-status-error-display" [field]="taskForm.controls.status" />
   </label>
 
   <div class="button-wrapper">

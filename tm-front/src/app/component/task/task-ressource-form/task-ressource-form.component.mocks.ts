@@ -4,6 +4,7 @@ import {
 } from "./task-ressource-form.component";
 import {TaskStatus} from "../../../core/enum/model/task-status";
 import {ValidationErrorKey} from "../../../core/type/validation-error-key";
+import {Component} from "@angular/core";
 
 export type TaskFormFields = ReturnType<TaskRessourceFormComponent['taskForm']['getRawValue']>
 
@@ -162,4 +163,38 @@ export const TASK_FORM_VALID_CASES: TaskFormAllValidCases = {
   ],
   status: Object.values(TaskStatus)
     .map((status) => ({ case: `with the ${status} status`, value: status })),
+}
+
+/**
+ * Dict that retains a Task Status and what the value from the task Service after a titleCase pipe will be
+ * Key = Task status
+ * Value = Raw string from the service and pipe
+ * @see {TaskService.getTaskStatusString}
+ */
+export const TITLE_CASE_TASK_STATUS_ENUM_DICT: Record<TaskStatus, string> = {
+  [TaskStatus.TODO]: 'Todo',
+  [TaskStatus.IN_PROGRESS]: 'In Progress',
+  [TaskStatus.IN_REVIEW]: 'In Review',
+  [TaskStatus.DONE]: 'Done',
+}
+
+/**
+ * All data-testid of the app-input-error-display of the form.
+ */
+export const TASK_FORM_ERROR_FIELDS_DATA_TEST_ID: string[] = [
+  'input-name-error-display',
+  'input-description-error-display',
+  'input-status-error-display'
+]
+
+/**
+ * Dict matching the name of a field alongside his error display data-testid
+ */
+export const TASK_FORM_ERROR_TEST_ID_FIELD: Record<
+  keyof TaskFormFields,
+  typeof TASK_FORM_ERROR_FIELDS_DATA_TEST_ID[keyof typeof TASK_FORM_ERROR_FIELDS_DATA_TEST_ID]
+> = {
+  name: 'input-name-error-display',
+  description: 'input-description-error-display',
+  status: 'input-status-error-display',
 }
