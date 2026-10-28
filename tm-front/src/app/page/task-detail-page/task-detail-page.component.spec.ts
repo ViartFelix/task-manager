@@ -160,21 +160,17 @@ describe('TaskDetailPageComponent', () => {
 
   describe('html', () => {
     describe('rendering when the task is fetched', () => {
-      const getDataTestIdNodeText = (testId: string): string =>
-        getHtmlRoot().querySelector(`[data-testid="${testId}"]`)!.innerHTML.trim()
-
-      it('should display the correct informations on the given task', () => {
-        const target = TASK_DETAIL_NORMAL_TASK
-
-        jest.spyOn(taskService, 'getOneTask').mockReturnValue(of(target))
+      it.each(
+        Object.entries(getDataTestIdValueMapFromTask(TASK_DETAIL_NORMAL_TASK))
+      )('should display the correct value in "%s"', (testId, expectedValue) => {
+        jest.spyOn(taskService, 'getOneTask').mockReturnValue(of(TASK_DETAIL_NORMAL_TASK))
         fixture.detectChanges()
 
-        Object.entries(getDataTestIdValueMapFromTask(target)).forEach(([testId, expectedValue]) => {
-          const result = getDataTestIdNodeText(testId)
+        const node = getHtmlRoot().querySelector(`[data-testid="${testId}"]`)
 
-          expect(result.length).toBeGreaterThan(1)
-          expect(result).toBe(expectedValue)
-        })
+        expect(expectedValue).toBeTruthy()
+        expect(node).not.toBeNull()
+        expect(node!.textContent?.trim()).toBe(expectedValue)
       });
 
       it.each([
