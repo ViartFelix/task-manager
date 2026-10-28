@@ -6,32 +6,36 @@
   <hr />
 
   @if(task() === undefined) {
-    <h1>Loading...</h1>
-  } @else {
-    <h2>Task #{{ id }} <i>'{{ task()?.name }}'</i></h2>
-
-    <p>Status: {{ task()?.status }}</p>
-
-    @if( !!task()?.description ) {
-      <div>
-        <p>Desc:</p>
-        <p>{{ task()?.description }}</p>
-      </div>
-    }
-
-    <hr />
-
-    <div>
-      <p>Created At:</p>
-      <p>{{ task()?.createdAt | timestampDate }}</p>
+    <div data-testid="task-details-loading">
+      <h1>Loading...</h1>
     </div>
+  } @else {
+    <div data-testid="task-details-loaded">
+      <h2>Task #{{ id }} <i>'{{ task()?.name }}'</i></h2>
 
-    @if( !!task()?.updatedAt ) {
+      <p>Status: {{ task()?.status }}</p>
+
+      @if( !!task()?.description ) {
+        <div>
+          <p>Desc:</p>
+          <p>{{ task()?.description }}</p>
+        </div>
+      }
+
+      <hr />
+
       <div>
-        <p>Updated At:</p>
-        <p>{{ task()?.updatedAt | timestampDate }}</p>
+        <p>Created At:</p>
+        <p>{{ task()?.createdAt | timestampDate }}</p>
       </div>
-    }
+
+      @if( !!task()?.updatedAt ) {
+        <div>
+          <p>Updated At:</p>
+          <p>{{ task()?.updatedAt | timestampDate }}</p>
+        </div>
+      }
+    </div>
   }
 
   <hr />

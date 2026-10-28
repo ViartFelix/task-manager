@@ -16,7 +16,7 @@ import {SingleRawTask} from "../../core/model/task";
 })
 export class TaskDetailPageComponent {
   private route = inject(ActivatedRoute);
-  public readonly id: number = this.route.snapshot.params['id'];
+  public readonly id: number = Number(this.route.snapshot.paramMap.get('id'));
 
   private taskService: TaskService = inject(TaskService);
   public task = signal<SingleRawTask | undefined>(undefined)
