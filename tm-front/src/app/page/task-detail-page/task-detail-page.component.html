@@ -11,14 +11,15 @@
     </div>
   } @else {
     <div data-testid="task-details-loaded">
-      <h2>Task #{{ id }} <i>'{{ task()?.name }}'</i></h2>
+      <h2 data-testid="task-details-id">Task #{{ task()?.id }}</h2>
+      <h4 data-testid="task-details-name">'{{ task()?.name }}'</h4>
 
-      <p>Status: {{ task()?.status }}</p>
+      <p data-testid="task-details-status">Status: {{ task()?.status }}</p>
 
       @if( !!task()?.description ) {
-        <div>
+        <div data-testid="task-details-description-wrapper">
           <p>Desc:</p>
-          <p>{{ task()?.description }}</p>
+          <p data-testid="task-details-description-target">{{ task()?.description }}</p>
         </div>
       }
 
@@ -26,13 +27,13 @@
 
       <div>
         <p>Created At:</p>
-        <p>{{ task()?.createdAt | timestampDate }}</p>
+        <p data-testid="task-details-createdAt">{{ task()?.createdAt | timestampDate }}</p>
       </div>
 
       @if( !!task()?.updatedAt ) {
-        <div>
+        <div data-testid="task-details-updatedAt-wrapper">
           <p>Updated At:</p>
-          <p>{{ task()?.updatedAt | timestampDate }}</p>
+          <p data-testid="task-details-updatedAt-target">{{ task()?.updatedAt | timestampDate }}</p>
         </div>
       }
     </div>
@@ -44,7 +45,7 @@
 
   <hr />
 
-  <button (click)="askDeleteConfirmation()">
+  <button data-testid="task-delete-button" (click)="askDeleteConfirmation()">
     Delete
   </button>
 </div>

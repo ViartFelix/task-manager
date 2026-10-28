@@ -2,12 +2,13 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TaskDetailPageComponent } from './task-detail-page.component';
 import {TestProviders} from "../../test/test-providers";
 import {TaskService} from "../../service/task.service";
-import {NEVER, of} from "rxjs";
+import {NEVER, Observable, of, throwError} from "rxjs";
 import {ActivatedRoute, Router} from "@angular/router";
 import {
+  getDataTestIdValueMapFromTask,
   TASK_DETAIL_NORMAL_TASK,
   TASK_DETAIL_ROUTE_ID,
-} from "../task-create-page/task-create-page.component.mocks";
+} from "./task-detail-page.component.mocks";
 import {RouterHelper} from "../../test/helper/router-helper";
 
 describe('TaskDetailPageComponent', () => {
@@ -25,10 +26,10 @@ describe('TaskDetailPageComponent', () => {
       imports: [TaskDetailPageComponent],
       providers: [
         ...TestProviders,
-        RouterHelper.provideActivatedRoute({ id: TASK_DETAIL_ROUTE_ID })
+        RouterHelper.provideActivatedRoute({id: TASK_DETAIL_ROUTE_ID})
       ],
     })
-    .compileComponents();
+      .compileComponents();
 
     taskService = TestBed.inject(TaskService)
     router = TestBed.inject(Router)
@@ -87,23 +88,109 @@ describe('TaskDetailPageComponent', () => {
 
   describe("methods", () => {
     describe("delete task button", () => {
-      it.todo('should ask the user for deletion when clicking the button');
-      it.todo('should not call the service to delete a task when the user declines to delete the task');
-      it.todo('should call the back-end to delete the task when answering "yes" on the delete task alert');
-      it.todo('should navigate to /task when the backend has deleted said task');
-      it.todo('should not navigate to /task when the backend failed to delete said task');
+      let deleteButton: HTMLButtonElement;
+      let taskServiceDeleteSpy: jest.SpyInstance;
+      let routerSpy: jest.SpyInstance
+
+      beforeEach(() => {
+        deleteButton = getHtmlRoot().querySelector('[data-testid="task-delete-button"]')!
+        taskServiceDeleteSpy = jest.spyOn(taskService, 'deleteOneTask').mockReturnValue(of(void 0))
+        routerSpy = jest.spyOn(router, 'navigate')
+
+        jest.spyOn(taskService, 'getOneTask').mockReturnValue(of(TASK_DETAIL_NORMAL_TASK))
+      })
+
+      it('should ask the user for deletion when clicking the button', () => {
+        const windowSpy = window.confirm = jest.fn().mockImplementation(() => false)
+        fixture.detectChanges()
+
+        deleteButton.click()
+
+        expect(windowSpy).toHaveBeenCalledTimes(1)
+      });
+
+      it('should not call the service to delete a task when the user declines to delete the task', () => {
+        window.confirm = jest.fn().mockImplementation(() => false)
+        fixture.detectChanges()
+
+        deleteButton.click()
+
+        expect(taskServiceDeleteSpy).not.toHaveBeenCalled()
+      });
+
+      it('should call the service to delete the task when answering "yes" on the delete task alert', () => {
+        window.confirm = jest.fn().mockImplementation(() => true)
+        fixture.detectChanges()
+
+        deleteButton.click()
+
+        expect(taskServiceDeleteSpy).toHaveBeenCalledTimes(1)
+
+        // The expected param is not the mocked Task id (in the "TaskService.getOneTask" mock)
+        // because in real conditions the id stored in the component's "id" property is the same as what the back-end
+        // will answer. Thus, the expected ID in this assertion is the route param id and not the mocked Task ID
+        expect(taskServiceDeleteSpy).toHaveBeenCalledWith(TASK_DETAIL_ROUTE_ID)
+      });
+
+      it('should navigate to /task when the backend has deleted said task', () => {
+        window.confirm = jest.fn().mockImplementation(() => true)
+
+        fixture.detectChanges()
+        deleteButton.click()
+
+        expect(routerSpy).toHaveBeenCalledTimes(1)
+        expect(routerSpy).toHaveBeenCalledWith(['task'])
+      });
+
+      it('should not navigate to /task when the backend failed to delete said task', () => {
+        window.confirm = jest.fn().mockImplementation(() => true)
+        taskServiceDeleteSpy.mockReturnValue(throwError(() => new Error('Failed to delete the task.')))
+
+        // to not display the error in the test console
+        jest.spyOn(console, 'error').mockImplementation(() => {})
+
+        fixture.detectChanges()
+        deleteButton.click()
+
+        expect(taskServiceDeleteSpy).toHaveBeenCalledTimes(1)
+        expect(routerSpy).not.toHaveBeenCalled()
+      });
     })
   })
 
   describe('html', () => {
-    beforeEach(() => {
-      fixture.detectChanges()
-    })
+    describe('rendering when the task is fetched', () => {
+      const getDataTestIdNodeText = (testId: string): string =>
+        getHtmlRoot().querySelector(`[data-testid="${testId}"]`)!.innerHTML.trim()
 
-    describe('rendering when task is present', () => {
-      it.todo('should display the correct informations on the given task');
-      it.todo('should not display a description if there is no description present');
-      it.todo('should not display "updated at" if the task was not updated since it was created');
+      it('should display the correct informations on the given task', () => {
+        const target = TASK_DETAIL_NORMAL_TASK
+
+        jest.spyOn(taskService, 'getOneTask').mockReturnValue(of(target))
+        fixture.detectChanges()
+
+        Object.entries(getDataTestIdValueMapFromTask(target)).forEach(([testId, expectedValue]) => {
+          const result = getDataTestIdNodeText(testId)
+
+          expect(result.length).toBeGreaterThan(1)
+          expect(result).toBe(expectedValue)
+        })
+      });
+
+      it.each([
+        {field: 'description', wrapperTestId: 'task-details-description-wrapper'},
+        {field: 'updatedAt', wrapperTestId: 'task-details-updatedAt-wrapper'},
+      ] as const)('should not display "$field" if the task has no $field', ({field, wrapperTestId}) => {
+        const target = {
+          ...TASK_DETAIL_NORMAL_TASK,
+        }
+        delete target[field]
+
+        jest.spyOn(taskService, 'getOneTask').mockReturnValue(of(target))
+        fixture.detectChanges()
+
+        expect(getHtmlRoot().querySelector(`[data-testid="${wrapperTestId}"]`)).toBeNull()
+      });
     })
   })
 });
