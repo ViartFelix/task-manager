@@ -16,11 +16,15 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: tm-front
+        working-directory: ./tm-front
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      # TODO: remove this step when merging
+      - name: Test ls
+        run: ls -al . && pwd
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
