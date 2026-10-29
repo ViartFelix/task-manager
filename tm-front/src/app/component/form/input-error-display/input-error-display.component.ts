@@ -1,5 +1,4 @@
 import {Component, input} from '@angular/core';
-import {FormControl} from "@angular/forms";
 import {InstancedFormControl} from "../../../core/type/instanced-form-control";
 import {getValidationMessages} from "../../../core/validator/validation-messages";
 
@@ -11,10 +10,10 @@ import {getValidationMessages} from "../../../core/validator/validation-messages
   styleUrl: './input-error-display.component.scss'
 })
 export class InputErrorDisplayComponent {
-  public field = input<InstancedFormControl | undefined>(undefined)
+  public field = input<InstancedFormControl | null | undefined>(undefined)
 
-  public getFieldErrors(item: FormControl | undefined): string[] {
-    if( undefined === item ) {
+  public getFieldErrors(item: InstancedFormControl | null | undefined): string[] {
+    if( undefined === item || null === item ) {
       return []
     }
 

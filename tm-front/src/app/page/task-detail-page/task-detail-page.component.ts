@@ -1,7 +1,8 @@
-import {Component, inject} from '@angular/core';
+import {Component, inject, signal} from '@angular/core';
 import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {TaskService} from "../../service/task.service";
 import {TimestampDatePipe} from "../../core/pipe/timestamp-date-pipe";
+import {SingleRawTask} from "../../core/model/task";
 
 @Component({
   selector: 'app-task-detail-page',
@@ -15,15 +16,16 @@ import {TimestampDatePipe} from "../../core/pipe/timestamp-date-pipe";
 })
 export class TaskDetailPageComponent {
   private route = inject(ActivatedRoute);
-  public readonly id: number = this.route.snapshot.params['id'];
+  public readonly id: number = Number(this.route.snapshot.paramMap.get('id'));
 
   private taskService: TaskService = inject(TaskService);
-  public task = this.taskService.singleTaskResponse;
+  public task = signal<SingleRawTask | undefined>(undefined)
 
   private router = inject(Router)
 
   public ngOnInit() {
     this.taskService.getOneTask(this.id).subscribe({
+      next: (r) => this.task.set(r),
       error: (e) => console.error(e)
     })
   }

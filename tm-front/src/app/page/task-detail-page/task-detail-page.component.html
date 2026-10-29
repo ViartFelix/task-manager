@@ -6,32 +6,37 @@
   <hr />
 
   @if(task() === undefined) {
-    <h1>Loading...</h1>
-  } @else {
-    <h2>Task #{{ id }} <i>'{{ task()?.name }}'</i></h2>
-
-    <p>Status: {{ task()?.status }}</p>
-
-    @if( !!task()?.description ) {
-      <div>
-        <p>Desc:</p>
-        <p>{{ task()?.description }}</p>
-      </div>
-    }
-
-    <hr />
-
-    <div>
-      <p>Created At:</p>
-      <p>{{ task()?.createdAt | timestampDate }}</p>
+    <div data-testid="task-details-loading">
+      <h1>Loading...</h1>
     </div>
+  } @else {
+    <div data-testid="task-details-loaded">
+      <h2 data-testid="task-details-id">Task #{{ task()?.id }}</h2>
+      <h4 data-testid="task-details-name">'{{ task()?.name }}'</h4>
 
-    @if( !!task()?.updatedAt ) {
+      <p data-testid="task-details-status">Status: {{ task()?.status }}</p>
+
+      @if( !!task()?.description ) {
+        <div data-testid="task-details-description-wrapper">
+          <p>Desc:</p>
+          <p data-testid="task-details-description-target">{{ task()?.description }}</p>
+        </div>
+      }
+
+      <hr />
+
       <div>
-        <p>Updated At:</p>
-        <p>{{ task()?.updatedAt | timestampDate }}</p>
+        <p>Created At:</p>
+        <p data-testid="task-details-createdAt">{{ task()?.createdAt | timestampDate }}</p>
       </div>
-    }
+
+      @if( !!task()?.updatedAt ) {
+        <div data-testid="task-details-updatedAt-wrapper">
+          <p>Updated At:</p>
+          <p data-testid="task-details-updatedAt-target">{{ task()?.updatedAt | timestampDate }}</p>
+        </div>
+      }
+    </div>
   }
 
   <hr />
@@ -40,7 +45,7 @@
 
   <hr />
 
-  <button (click)="askDeleteConfirmation()">
+  <button data-testid="task-delete-button" (click)="askDeleteConfirmation()">
     Delete
   </button>
 </div>

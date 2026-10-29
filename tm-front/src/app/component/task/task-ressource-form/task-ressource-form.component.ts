@@ -1,4 +1,4 @@
-import {Component, inject, input, output} from '@angular/core';
+import {Component, inject, input, OnInit, output} from '@angular/core';
 import {FormControl, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
 import {TaskStatus, TaskStatusOrder} from "../../../core/enum/model/task-status";
 import {TaskService} from "../../../service/task.service";
@@ -27,10 +27,9 @@ export interface TaskRessourceFormInputPayload extends TaskRessourceFormPayload 
   templateUrl: './task-ressource-form.component.html',
   styleUrl: './task-ressource-form.component.scss'
 })
-export class TaskRessourceFormComponent {
+export class TaskRessourceFormComponent implements OnInit {
   public readonly initial = input<TaskRessourceFormInputPayload>({
     name: '',
-    description: '',
     status: TaskStatus.TODO,
   })
 
@@ -56,13 +55,18 @@ export class TaskRessourceFormComponent {
   public readonly taskSubmit = output<TaskRessourceFormPayload>()
 
   ngOnInit(): void {
-    this.taskForm.patchValue(this.initial())
+    const initial = this.initial()
+    this.taskForm.patchValue({
+      ...initial,
+      // empty string here because in the tests description can be undefined
+      // which is not acceptable as a type and to resolve a faulty test.
+      description: initial.description ?? ''
+    })
   }
 
   public onSubmit(): void {
     if( this.taskForm.invalid ) {
       this.taskForm.markAllAsTouched()
-      this.taskForm.updateValueAndValidity()
       return;
     }
 

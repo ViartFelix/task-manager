@@ -2,8 +2,8 @@ import {inject, Injectable, signal} from "@angular/core";
 import {HttpClient} from "@angular/common/http";
 import {SingleRawTask, TaskRawServerResponse} from "../core/model/task";
 import {SERVER_PORT} from "../consts";
-import {Observable, tap} from "rxjs";
-import {TaskStatus, TaskStatusOrder} from "../core/enum/model/task-status";
+import {Observable} from "rxjs";
+import {TaskStatus} from "../core/enum/model/task-status";
 import {TaskRessourceFormPayload} from "../component/task/task-ressource-form/task-ressource-form.component";
 
 @Injectable({
@@ -13,19 +13,12 @@ export class TaskService {
   private http: HttpClient = inject(HttpClient);
   public readonly url = `http://localhost:${SERVER_PORT}`
 
-  public tasksResponse = signal<TaskRawServerResponse | undefined>(undefined)
-  public singleTaskResponse = signal<SingleRawTask | undefined>(undefined)
-
   public getAllTasks(): Observable<TaskRawServerResponse> {
-    return this.http.get<TaskRawServerResponse>(`${this.url}/task`).pipe(
-      tap(res => this.tasksResponse.set(res))
-    )
+    return this.http.get<TaskRawServerResponse>(`${this.url}/task`)
   }
 
   public getOneTask(id: number): Observable<SingleRawTask> {
-    return this.http.get<SingleRawTask>(`${this.url}/task/${id}`).pipe(
-      tap(res => this.singleTaskResponse.set(res))
-    )
+    return this.http.get<SingleRawTask>(`${this.url}/task/${id}`)
   }
 
   public createTask(task: TaskRessourceFormPayload): Observable<SingleRawTask> {

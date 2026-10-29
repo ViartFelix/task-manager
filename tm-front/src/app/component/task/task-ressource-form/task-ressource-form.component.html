@@ -1,33 +1,31 @@
-<div>
-  <form [formGroup]="taskForm" (ngSubmit)="onSubmit()">
-    <label>
-      Name
-      <input type="text" formControlName="name" />
-      <app-input-error-display [field]="taskForm.controls.name" />
-    </label>
+<form [formGroup]="taskForm" (ngSubmit)="onSubmit()">
+  <label>
+    Name
+    <input data-testid="input-name-target" type="text" formControlName="name" />
+    <app-input-error-display data-testid="input-name-error-display" [field]="taskForm.controls.name" />
+  </label>
 
-    <label>
-      Description
-      <textarea formControlName="description"></textarea>
-      <app-input-error-display [field]="taskForm.controls.description" />
-    </label>
+  <label>
+    Description
+    <textarea data-testid="input-description-target" formControlName="description"></textarea>
+    <app-input-error-display data-testid="input-description-error-display" [field]="taskForm.controls.description" />
+  </label>
 
-    <label>
-      Status
-      <select formControlName="status">
-        @for (status of taskStatusOrder; track status) {
-          <option [value]="status">
-            {{ taskService.getTaskStatusString(status) | titlecase }}
-          </option>
-        }
-      </select>
-      <app-input-error-display [field]="taskForm.controls.status" />
-    </label>
+  <label>
+    Status
+    <select data-testid="input-status-target" formControlName="status">
+      @for (status of taskStatusOrder; track status) {
+        <option [value]="status" data-testid="input-status-option">
+          {{ taskService.getTaskStatusString(status) | titlecase }}
+        </option>
+      }
+    </select>
+    <app-input-error-display data-testid="input-status-error-display" [field]="taskForm.controls.status" />
+  </label>
 
-    <div class="button-wrapper">
-      <button type="submit" [disabled]="!taskForm.valid">
-        Create !
-      </button>
-    </div>
-  </form>
-</div>
+  <div class="button-wrapper">
+    <button data-testid="form-submit-button" type="submit">
+      Create !
+    </button>
+  </div>
+</form>

@@ -19,7 +19,7 @@ import {
 })
 export class TaskUpdatePageComponent {
   private route = inject(ActivatedRoute)
-  public readonly id: number = this.route.snapshot.params['id']
+  public readonly id: number = Number(this.route.snapshot.paramMap.get('id'))
 
   private taskService: TaskService = inject(TaskService);
   public task = signal<SingleRawTask | undefined>(undefined)
@@ -34,7 +34,7 @@ export class TaskUpdatePageComponent {
 
   public onTaskUpdateSubmit(data: TaskRessourceFormPayload) {
     this.taskService.updateTask(this.id, data).subscribe({
-      error: (err) => console.error("Error when updating the task", err),
+      error: (err) => console.warn("Error when updating the task", err),
       next: () => this.router.navigate(['task', this.id])
     })
   }
