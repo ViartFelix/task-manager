@@ -1,11 +1,13 @@
 <div>
-  <a routerLink="../">Go Back</a>
+  <a data-testid="task-update-back-link" routerLink="../">Go Back</a>
 
   <hr />
 
   @if( task(); as task ) {
-    <app-task-create-form (taskSubmit)="onTaskUpdateSubmit($event)" [initial]="task"></app-task-create-form>
+    <app-task-create-form data-testid="task-update-form" (taskSubmit)="onTaskUpdateSubmit($event)" [initial]="task"></app-task-create-form>
   } @else {
-    <h1>Loading...</h1>
+    <div data-testid="task-update-loading-wrapper">
+      <h1>Loading...</h1>
+    </div>
   }
 </div>

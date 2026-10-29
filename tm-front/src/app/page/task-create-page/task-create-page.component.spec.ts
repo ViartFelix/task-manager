@@ -1,5 +1,4 @@
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-
 import {TaskCreatePageComponent} from './task-create-page.component';
 import {TestProviders} from "../../test/test-providers";
 import {TaskService} from "../../service/task.service";
