@@ -1,0 +1,37 @@
+name: TM-Front CI (Lint and test the project)
+
+on:
+  push:
+    branches:
+      - main
+      - feature/* # TODO: remove this line when this CI is done testing.
+  pull_request:
+    branches:
+      - main
+
+jobs:
+
+  main-ci:
+    name: Lint + Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install deps
+        run: npm ci
+
+      - name: Lint via ESLint
+        run: npm run lint
+
+      - name: Unit tests via Jest
+        run: npm run test:coverage
+        env:
+          CI: true # Disables jest's interactive watch
