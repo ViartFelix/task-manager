@@ -3,7 +3,6 @@ on:
   push:
     branches:
       - main
-      - feature/* # TODO: remove this line when this CI is done testing.
   pull_request:
     branches:
       - main
