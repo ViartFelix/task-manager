@@ -29,3 +29,27 @@ jobs:
 
       - name: Test and build
         run: ./mvnw verify -B
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: 'tm-back-test-reports'
+          path: tm-back/target/surefire-reports
+          retention-days: 3
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: 'tm-back-code-cov'
+          path: tm-back/target/site/jacoco
+          if-no-files-found: error
+          retention-days: 3
+
+      - name: Upload build
+        uses: actions/upload-artifact@v4
+        with:
+          name: 'tm-back-build'
+          path: tm-back/target/*.jar
+          if-no-files-found: error
+          retention-days: 3
