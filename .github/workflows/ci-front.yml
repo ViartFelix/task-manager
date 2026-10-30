@@ -32,8 +32,8 @@ jobs:
       - name: Install deps
         run: npm ci
 
-      - name: Touch missing config file for Jest
-        run: touch ./src/app/consts.ts
+      - name: Set up tests
+        run: mv ./src/app/consts.test.ts ./src/app/consts.ts
 
       - name: Lint via ESLint
         run: npm run lint
