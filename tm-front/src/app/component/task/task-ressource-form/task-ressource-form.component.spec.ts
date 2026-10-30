@@ -8,7 +8,7 @@ import {TestProviders} from "../../../test/test-providers";
 import {OutputRefSubscription} from "@angular/core";
 import {FormControl, FormGroup} from "@angular/forms";
 import {
-  DEFAULT_FIELDS_VALUES_DICT,
+  DEFAULT_FIELDS_VALUES_DICT, DefaultFieldsValuesDictValue,
   TASK_FORM_CASES,
   TASK_FORM_ERROR_FIELDS_DATA_TEST_ID,
   TASK_FORM_ERROR_TEST_ID_FIELD,
@@ -78,7 +78,7 @@ describe('TaskCreateFormComponent', () => {
       it('should use the default values (empty name and description, TODO status)', () => {
         const group = component.taskForm
 
-        const entries = Object.entries(DEFAULT_FIELDS_VALUES_DICT) as [keyof TaskFormFields, any][]
+        const entries = Object.entries(DEFAULT_FIELDS_VALUES_DICT) as [keyof TaskFormFields, DefaultFieldsValuesDictValue][]
 
         entries.forEach(([field, expected]) => {
           expect(group.controls[field].getRawValue()).toBe(expected)
@@ -93,8 +93,7 @@ describe('TaskCreateFormComponent', () => {
       })
     })
 
-    describe.each(TASK_FORM_CASES)
-    ('initial values ($name)', ({ initial, expected }) => {
+    describe.each(TASK_FORM_CASES)('initial values ($name)', ({ initial, expected }) => {
       beforeEach(() => {
         fixture.componentRef.setInput('initial', initial)
         fixture.detectChanges()
@@ -169,8 +168,7 @@ describe('TaskCreateFormComponent', () => {
       })
 
       describe('when the form is valid', () => {
-        it.each(TASK_FORM_CASES)
-        ('should emit the correct data ($name)', ({ initial, expected }) => {
+        it.each(TASK_FORM_CASES)('should emit the correct data ($name)', ({ initial, expected }) => {
           component.taskForm.patchValue(initial)
           submitButton.click()
 
@@ -202,11 +200,9 @@ describe('TaskCreateFormComponent', () => {
       fixture.detectChanges()
     })
 
-    describe.each(Object.keys(TASK_FORM_INVALID_CASES))
-    ('invalid cases for field %s', (control: string) => {
+    describe.each(Object.keys(TASK_FORM_INVALID_CASES))('invalid cases for field %s', (control: string) => {
 
-      it.each(TASK_FORM_INVALID_CASES[control as keyof TaskFormFields])
-      ('should be invalid $case', ({ value, error }) => {
+      it.each(TASK_FORM_INVALID_CASES[control as keyof TaskFormFields])('should be invalid $case', ({ value, error }) => {
 
         const group: FormGroup = component.taskForm
         const targetControl: FormControl  = group.controls[control as keyof TaskFormFields] as FormControl
@@ -219,11 +215,9 @@ describe('TaskCreateFormComponent', () => {
       })
     })
 
-    describe.each(Object.keys(TASK_FORM_VALID_CASES))
-    ('valid cases for field %s', (control: string) => {
+    describe.each(Object.keys(TASK_FORM_VALID_CASES))('valid cases for field %s', (control: string) => {
 
-      it.each(TASK_FORM_VALID_CASES[control as keyof TaskFormFields])
-      ('should be valid $case', ({ value }) => {
+      it.each(TASK_FORM_VALID_CASES[control as keyof TaskFormFields])('should be valid $case', ({ value }) => {
 
         const group: FormGroup = component.taskForm
         const targetControl: FormControl  = group.controls[control as keyof TaskFormFields] as FormControl
@@ -241,8 +235,7 @@ describe('TaskCreateFormComponent', () => {
       fixture.detectChanges()
     })
 
-    describe.each(TASK_FORM_CASES)
-    ('initial value ($name)', ({ initial, expected }) => {
+    describe.each(TASK_FORM_CASES)('initial value ($name)', ({ initial, expected }) => {
 
       it('should set the fields values to the initial values', () => {
         component.taskForm.patchValue(initial)

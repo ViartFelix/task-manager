@@ -15,7 +15,7 @@ import {SingleRawTask} from "../../core/model/task";
   standalone: true,
   template: '<div></div>'
 })
-export class MockedTaskRessourceForm {
+export class MockedTaskRessourceFormComponent {
   public readonly taskSubmit = output<TaskRessourceFormPayload>()
   public readonly initial = input<TaskRessourceFormInputPayload>()
 }

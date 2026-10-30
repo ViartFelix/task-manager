@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TasksPageComponent } from './tasks-page.component';
 import {TestProviders} from "../../test/test-providers";
-import {MockedTaskTable, TASKS_PAGE_MOCKED_SERVICE_TASKS} from "./tasks-page.component.mocks";
+import {MockedTaskTableComponent, TASKS_PAGE_MOCKED_SERVICE_TASKS} from "./tasks-page.component.mocks";
 import {TaskTableComponent} from "../../component/task/task-table/task-table.component";
 import {By} from "@angular/platform-browser";
 import {NEVER, of} from "rxjs";
@@ -13,22 +13,22 @@ describe('TasksPageComponent', () => {
   let fixture: ComponentFixture<TasksPageComponent>;
   let taskService: TaskService;
 
-  const getMockedTaskTable = (): MockedTaskTable | null => {
-    const queryResult: DebugElement = fixture.debugElement.query(By.directive(MockedTaskTable))
+  const getMockedTaskTable = (): MockedTaskTableComponent | null => {
+    const queryResult: DebugElement = fixture.debugElement.query(By.directive(MockedTaskTableComponent))
 
-    return !!queryResult
+    return queryResult
       ? queryResult.componentInstance
       : null
   }
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TasksPageComponent, MockedTaskTable],
+      imports: [TasksPageComponent, MockedTaskTableComponent],
       providers: [...TestProviders],
     })
     .overrideComponent(TasksPageComponent, {
       remove: { imports: [TaskTableComponent] },
-      add: { imports: [MockedTaskTable] }
+      add: { imports: [MockedTaskTableComponent] }
     })
     .compileComponents();
 
@@ -86,8 +86,6 @@ describe('TasksPageComponent', () => {
             expect(getMockedTaskTable()!.tasks()).toEqual(TASKS_PAGE_MOCKED_SERVICE_TASKS)
           });
         })
-
-
       })
     })
   })

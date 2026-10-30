@@ -11,7 +11,7 @@ import {TaskStatus} from "../../core/enum/model/task-status";
   standalone: true,
   template: '<table></table>'
 })
-export class MockedTaskTable {
+export class MockedTaskTableComponent {
   public tasks = input<TaskRawServerResponse[]>([])
 }
 

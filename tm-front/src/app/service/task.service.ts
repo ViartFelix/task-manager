@@ -1,4 +1,4 @@
-import {inject, Injectable, signal} from "@angular/core";
+import {inject, Injectable} from "@angular/core";
 import {HttpClient} from "@angular/common/http";
 import {SingleRawTask, TaskRawServerResponse} from "../core/model/task";
 import {SERVER_PORT} from "../consts";
@@ -55,7 +55,7 @@ export class TaskService {
    */
   public getTaskStatusEnumFromStr(status: string): TaskStatus | undefined {
     const res = Object.entries(TaskStatus)
-      .find(([_, str]) => str === status)
+      .find(([_, str]) => str === status) // eslint-disable-line @typescript-eslint/no-unused-vars
 
     if( undefined === res ) {
       return undefined;

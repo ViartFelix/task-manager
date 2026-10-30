@@ -1,4 +1,4 @@
-import {Component, inject, signal} from '@angular/core';
+import {Component, inject, OnInit, signal} from '@angular/core';
 import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {TaskService} from "../../service/task.service";
 import {TimestampDatePipe} from "../../core/pipe/timestamp-date-pipe";
@@ -14,7 +14,7 @@ import {SingleRawTask} from "../../core/model/task";
   templateUrl: './task-detail-page.component.html',
   styleUrl: './task-detail-page.component.scss'
 })
-export class TaskDetailPageComponent {
+export class TaskDetailPageComponent implements OnInit {
   private route = inject(ActivatedRoute);
   public readonly id: number = Number(this.route.snapshot.paramMap.get('id'));
 

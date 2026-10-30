@@ -13,7 +13,7 @@ export class TimestampDatePipe implements PipeTransform {
     timeStyle: 'short'
   })
 
-  transform(value: string | Date | undefined | null): any {
+  transform(value: string | Date | undefined | null): string {
     if( !value ) {
       return '';
     }

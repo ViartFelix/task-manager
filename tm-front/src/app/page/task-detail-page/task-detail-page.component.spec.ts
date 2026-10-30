@@ -2,8 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TaskDetailPageComponent } from './task-detail-page.component';
 import {TestProviders} from "../../test/test-providers";
 import {TaskService} from "../../service/task.service";
-import {NEVER, Observable, of, throwError} from "rxjs";
-import {ActivatedRoute, Router} from "@angular/router";
+import {NEVER, of, throwError} from "rxjs";
+import {Router} from "@angular/router";
 import {
   getDataTestIdValueMapFromTask,
   TASK_DETAIL_NORMAL_TASK,
@@ -16,7 +16,6 @@ describe('TaskDetailPageComponent', () => {
   let fixture: ComponentFixture<TaskDetailPageComponent>;
   let taskService: TaskService;
   let router: Router;
-  let activatedRoute: ActivatedRoute
 
   /** Returns the HTML root of the component */
   const getHtmlRoot = (): HTMLDivElement => fixture.nativeElement as HTMLDivElement
@@ -33,7 +32,6 @@ describe('TaskDetailPageComponent', () => {
 
     taskService = TestBed.inject(TaskService)
     router = TestBed.inject(Router)
-    activatedRoute = TestBed.inject(ActivatedRoute)
 
     fixture = TestBed.createComponent(TaskDetailPageComponent);
     component = fixture.componentInstance;

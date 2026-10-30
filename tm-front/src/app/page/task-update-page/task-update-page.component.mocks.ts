@@ -17,7 +17,7 @@ export const TASK_UPDATE_ROUTE_ID: number = 999
   standalone: true,
   template: '<div></div>'
 })
-export class MockedTaskRessourceForm {
+export class MockedTaskRessourceFormComponent {
   public readonly taskSubmit = output<TaskRessourceFormPayload>()
   public readonly initial = input<TaskRessourceFormInputPayload>()
 }
