@@ -1,18 +1,16 @@
-name: TM-Front CI (Lint and test the project)
+name: TM-Front CI (Lint, test and build the project)
 
 on:
   push:
     branches:
       - main
-      - feature/* # TODO: remove this line when this CI is done testing.
   pull_request:
     branches:
       - main
 
 jobs:
-
   main-ci:
-    name: Lint + Tests
+    name: Lint + Tests + Build
     runs-on: ubuntu-latest
     defaults:
       run:
