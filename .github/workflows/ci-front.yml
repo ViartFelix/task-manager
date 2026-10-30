@@ -42,3 +42,6 @@ jobs:
         run: npm run test:coverage
         env:
           CI: true # Disables jest's interactive watch
+
+      - name: Build the app
+        run: npm run build -- --configuration development
