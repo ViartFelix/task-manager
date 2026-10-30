@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - feature/* # TODO: remove this line when this CI is done testing.
   pull_request:
     branches:
       - main
@@ -43,3 +44,17 @@ jobs:
 
       - name: Build the app
         run: npm run build -- --configuration development
+
+      - name: Upload coverage artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: 'tm-front-code-cov'
+          path: tm-front/coverage
+          if-no-files-found: error
+
+      - name: Upload dev build
+        uses: actions/upload-artifact@v4
+        with:
+          name: 'tm-front-build'
+          path: tm-front/dist/tm-front
+          if-no-files-found: error
