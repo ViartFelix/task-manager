@@ -4,7 +4,6 @@ import {
 } from "./task-ressource-form.component";
 import {TaskStatus} from "../../../core/enum/model/task-status";
 import {ValidationErrorKey} from "../../../core/type/validation-error-key";
-import {Component} from "@angular/core";
 
 export type TaskFormFields = ReturnType<TaskRessourceFormComponent['taskForm']['getRawValue']>
 
@@ -33,12 +32,14 @@ export const TEST_ID_KEY_NAME_DICT: Record<keyof TaskFormFields, string> = {
   status: 'input-status-target'
 }
 
+export type DefaultFieldsValuesDictValue = string | TaskStatus
+
 /**
  * What the default values of the form should be
  * Key is the name of the form control
  * Value is what its' default value should be
  */
-export const DEFAULT_FIELDS_VALUES_DICT: Record<keyof TaskFormFields, any> = {
+export const DEFAULT_FIELDS_VALUES_DICT: Record<keyof TaskFormFields, DefaultFieldsValuesDictValue> = {
   name: '',
   description: '',
   status: TaskStatus.TODO
@@ -123,7 +124,7 @@ export const TASK_FORM_CASES: TaskFormTestCases = [
   }
 ]
 
-export type TaskFormSingleInvalidCase = {case: string, value: any, error: ValidationErrorKey}
+export type TaskFormSingleInvalidCase = {case: string, value: unknown, error: ValidationErrorKey}
 export type TaskFormAllInvalidCases = Record<keyof TaskFormFields, TaskFormSingleInvalidCase[]>
 
 /**
@@ -145,7 +146,7 @@ export const TASK_FORM_INVALID_CASES: TaskFormAllInvalidCases = {
   ]
 }
 
-export type TaskFormSingleValidCase = {case: string, value: any}
+export type TaskFormSingleValidCase = {case: string, value: unknown}
 export type TaskFormAllValidCases = Record<keyof TaskFormFields, TaskFormSingleValidCase[]>
 
 /**

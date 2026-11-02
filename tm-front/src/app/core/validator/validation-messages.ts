@@ -1,5 +1,6 @@
 import {ValidationErrors} from "@angular/forms";
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type ValidationMessageFn = (error: any) => string
 
 /**

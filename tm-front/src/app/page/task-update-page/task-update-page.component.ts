@@ -1,4 +1,4 @@
-import {Component, inject, signal} from '@angular/core';
+import {Component, inject, signal, OnInit} from '@angular/core';
 import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {TaskService} from "../../service/task.service";
 import {SingleRawTask} from "../../core/model/task";
@@ -17,7 +17,7 @@ import {
   templateUrl: './task-update-page.component.html',
   styleUrl: './task-update-page.component.scss'
 })
-export class TaskUpdatePageComponent {
+export class TaskUpdatePageComponent implements OnInit {
   private route = inject(ActivatedRoute)
   public readonly id: number = Number(this.route.snapshot.paramMap.get('id'))
 

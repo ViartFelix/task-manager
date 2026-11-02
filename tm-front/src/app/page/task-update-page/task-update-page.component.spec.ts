@@ -5,11 +5,11 @@ import {By} from "@angular/platform-browser";
 import {NavigationExtras, Router, RouterLink} from "@angular/router";
 import {TaskService} from "../../service/task.service";
 import {
-  TaskRessourceFormComponent, TaskRessourceFormInputPayload,
+  TaskRessourceFormComponent,
   TaskRessourceFormPayload
 } from "../../component/task/task-ressource-form/task-ressource-form.component";
 import {
-  MockedTaskRessourceForm,
+  MockedTaskRessourceFormComponent,
   TASK_SERVICE_UPDATED_DATA,
   TASK_UPDATE_ROUTE_ID, UPDATE_TASK_FORM_SUBMITTED_DATA, UPDATE_TASK_INITIAL_DATA
 } from "./task-update-page.component.mocks";
@@ -26,10 +26,10 @@ describe('TaskUpdatePageComponent', () => {
 
   const getHtmlRoot = (): HTMLDivElement => fixture.nativeElement as HTMLDivElement
 
-  const getMockedTaskForm = (): MockedTaskRessourceForm | null => {
-    const queryResult: DebugElement = fixture.debugElement.query(By.directive(MockedTaskRessourceForm))
+  const getMockedTaskForm = (): MockedTaskRessourceFormComponent | null => {
+    const queryResult: DebugElement = fixture.debugElement.query(By.directive(MockedTaskRessourceFormComponent))
 
-    return !!queryResult
+    return queryResult
       ? queryResult.componentInstance
       : null
   }
@@ -44,7 +44,7 @@ describe('TaskUpdatePageComponent', () => {
     })
       .overrideComponent(TaskUpdatePageComponent, {
         remove: {imports: [TaskRessourceFormComponent]},
-        add: {imports: [MockedTaskRessourceForm]}
+        add: {imports: [MockedTaskRessourceFormComponent]}
       })
       .compileComponents();
 
@@ -65,7 +65,7 @@ describe('TaskUpdatePageComponent', () => {
   });
 
   describe("on init", () => {
-    let serviceSpy: jest.SpyInstance<Observable<SingleRawTask>, [id: number], any>;
+    let serviceSpy: jest.SpyInstance<Observable<SingleRawTask>, [id: number]>;
 
     beforeEach(() => {
       serviceSpy = jest.spyOn(taskService, 'getOneTask')
@@ -139,8 +139,8 @@ describe('TaskUpdatePageComponent', () => {
   })
 
   describe("task form", () => {
-    let serviceSpy: jest.SpyInstance<Observable<SingleRawTask>, [id: number, task: TaskRessourceFormPayload], any>
-    let routerSpy: jest.SpyInstance<Promise<boolean>, [commands: any[], extras?: NavigationExtras | undefined], any>
+    let serviceSpy: jest.SpyInstance<Observable<SingleRawTask>, [id: number, task: TaskRessourceFormPayload]>
+    let routerSpy: jest.SpyInstance<Promise<boolean>, [commands: (string | number)[], extras?: NavigationExtras | undefined]>
 
     beforeEach(() => {
       // the fetched task

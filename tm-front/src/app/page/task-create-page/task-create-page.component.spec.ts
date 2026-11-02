@@ -4,7 +4,7 @@ import {TestProviders} from "../../test/test-providers";
 import {TaskService} from "../../service/task.service";
 import {Router, RouterLink} from "@angular/router";
 import {
-  MockedTaskRessourceForm,
+  MockedTaskRessourceFormComponent,
   TASK_FORM_OUTPUT_CASES, TASK_FORM_SUBMITTED_DATA,
   TASK_SERVICE_RETURNED_CREATED_DATA
 } from "./task-create-page.component.mocks";
@@ -21,17 +21,17 @@ describe('TaskCreatePageComponent', () => {
   let router: Router;
 
   /** Returns the mocked task form. */
-  const getMockedTaskForm = (): MockedTaskRessourceForm =>
-    fixture.debugElement.query(By.directive(MockedTaskRessourceForm)).componentInstance
+  const getMockedTaskForm = (): MockedTaskRessourceFormComponent =>
+    fixture.debugElement.query(By.directive(MockedTaskRessourceFormComponent)).componentInstance
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TaskCreatePageComponent, MockedTaskRessourceForm],
+      imports: [TaskCreatePageComponent, MockedTaskRessourceFormComponent],
       providers: [...TestProviders],
     })
     .overrideComponent(TaskCreatePageComponent, {
       remove: { imports: [TaskRessourceFormComponent] },
-      add: { imports: [MockedTaskRessourceForm] }
+      add: { imports: [MockedTaskRessourceFormComponent] }
     })
     .compileComponents();
 
@@ -62,8 +62,7 @@ describe('TaskCreatePageComponent', () => {
         serviceSpy = jest.spyOn(taskService, 'createTask')
       })
 
-      it.each(TASK_FORM_OUTPUT_CASES)
-      ('should pass the correct form data to the service upon call ($caseName)', ( { data } ) => {
+      it.each(TASK_FORM_OUTPUT_CASES)('should pass the correct form data to the service upon call ($caseName)', ( { data } ) => {
         serviceSpy.mockReturnValue(NEVER)
         fixture.detectChanges()
 

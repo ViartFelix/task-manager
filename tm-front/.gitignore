@@ -43,3 +43,6 @@ Thumbs.db
 
 # Other
 src/app/consts.ts
+
+.nx/cache
+.nx/workspace-data

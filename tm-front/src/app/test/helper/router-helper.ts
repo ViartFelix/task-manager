@@ -17,7 +17,7 @@ export class RouterHelper {
    * Helper to provide an activated route with params
    * @param params
    */
-  static provideActivatedRoute(params: Record<string, any> = {}): null | ActivatedRouteProvider {
+  static provideActivatedRoute(params: Record<string, string | number> = {}): null | ActivatedRouteProvider {
     if( 0 === Object.length ) return null
 
     return {

@@ -1,0 +1,54 @@
+name: TM-Back CI (Test and build)
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build-test:
+    name: Tests and build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./tm-back
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Test and build
+        run: ./mvnw verify -B
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: 'tm-back-test-reports'
+          path: tm-back/target/surefire-reports
+          retention-days: 3
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: 'tm-back-code-cov'
+          path: tm-back/target/site/jacoco
+          if-no-files-found: error
+          retention-days: 3
+
+      - name: Upload build
+        uses: actions/upload-artifact@v4
+        with:
+          name: 'tm-back-build'
+          path: tm-back/target/*.jar
+          if-no-files-found: error
+          retention-days: 3
