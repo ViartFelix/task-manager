@@ -17,6 +17,8 @@ public class TaskMapper {
                 task.getName(),
                 task.getDescription(),
                 task.getStatus(),
+                task.getDifficulty(),
+                task.getTime(),
                 task.getCreatedAt(),
                 task.getUpdatedAt()
         );
@@ -28,9 +30,12 @@ public class TaskMapper {
         }
 
         Task task = new Task();
+
         task.setName(request.getName());
         task.setDescription(request.getDescription());
         task.setStatus(request.getStatus());
+        task.setDifficulty(request.getDifficulty());
+        task.setTime(request.getTime());
 
         return task;
     }

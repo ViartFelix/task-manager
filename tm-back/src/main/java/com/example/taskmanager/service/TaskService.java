@@ -22,6 +22,12 @@ public class TaskService {
     private final TaskRepository repository;
     private final TaskMapper taskMapper;
 
+    public static final int MIN_TASK_DIFFICULTY = 1;
+    public static final int MAX_TASK_DIFFICULTY = 13;
+
+    public static final int MIN_TASK_TIME_ESTIMATE = 1;
+    public static final int MAX_TASK_TIME_ESTIMATE = 13;
+
     public List<ReadTaskDto> getAllTasks() {
         return this.repository
                 .findAll()

@@ -28,6 +28,12 @@ public class Task {
     @Builder.Default
     private TaskStatus status = TaskStatus.TODO;
 
+    @Column(name = "difficulty")
+    private Integer difficulty;
+
+    @Column(name = "time", comment = "Time estimate.")
+    private Integer time;
+
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
