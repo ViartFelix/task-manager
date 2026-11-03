@@ -62,7 +62,12 @@ describe('TaskCreateFormComponent', () => {
 
       fixture.componentRef.setInput('initial', first)
       fixture.detectChanges() // ngOnInit
-      expect(component.taskForm.getRawValue()).toEqual(first)
+
+      expect(component.taskForm.getRawValue()).toEqual({
+        ...first,
+        difficulty: null,
+        time: null,
+      })
 
       fixture.componentRef.setInput('initial', second)
       fixture.detectChanges()
@@ -70,7 +75,11 @@ describe('TaskCreateFormComponent', () => {
       // guard: the input really changed
       expect(component.initial()).toEqual(second)
 
-      expect(component.taskForm.getRawValue()).toEqual(first)
+      expect(component.taskForm.getRawValue()).toEqual({
+        ...first,
+        difficulty: null,
+        time: null,
+      })
 
       const nameInput: HTMLInputElement = getHtmlRoot().querySelector('[data-testid="input-name-target"]')!
       expect(nameInput.value).toBe(first.name)
@@ -250,7 +259,12 @@ describe('TaskCreateFormComponent', () => {
         entries.forEach(([expectedObjKey, dataIdName]) => {
           const control: HTMLInputElement = html.querySelector(`[data-testid='${dataIdName}']`)!
           const expectedValue = (expected.fields[expectedObjKey] as string)
-          expect(control.value).toBe(expectedValue ?? '')
+
+          if( null === expectedValue ) {
+            expect(control).toBeNull()
+          } else {
+            expect(control!.value).toBe(String(expectedValue))
+          }
         })
       });
     })
@@ -310,6 +324,10 @@ describe('TaskCreateFormComponent', () => {
 
     describe('error display', () => {
       it('should not display any error before the user interacts with the form', () => {
+        // invalid values to enable difficulty and time fields (alongside their errors display)
+        component.taskForm.controls.difficulty.setValue(999)
+        component.taskForm.controls.time.setValue(999)
+
         expect(component.taskForm.invalid).toBe(true)
 
         TASK_FORM_ERROR_FIELDS_DATA_TEST_ID.forEach((field: string) => {

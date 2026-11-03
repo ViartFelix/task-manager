@@ -133,7 +133,6 @@ export class TaskRessourceFormComponent implements OnInit {
       data.time = time.value! as number
     }
 
-
     this.taskSubmit.emit(data)
   }
 

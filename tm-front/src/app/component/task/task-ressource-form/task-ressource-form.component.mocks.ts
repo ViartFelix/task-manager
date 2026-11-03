@@ -153,7 +153,6 @@ export const TASK_FORM_CASES: TaskFormTestCases = [
         name: 'buy bus tickets',
         status: TaskStatus.TODO,
         difficulty: 11,
-        time: undefined,
       },
       fields: {
         name: 'buy bus tickets',
@@ -169,7 +168,6 @@ export const TASK_FORM_CASES: TaskFormTestCases = [
       name: 'write a story about an australian shepherd',
       status: TaskStatus.TODO,
       description: '',
-      difficulty: undefined,
       time: 6,
     },
     expected: {
