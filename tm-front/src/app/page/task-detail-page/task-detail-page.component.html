@@ -25,6 +25,22 @@
 
       <hr />
 
+      @if( !!task()?.difficulty ) {
+        <div data-testid="task-details-difficulty-wrapper">
+          <p>Difficulty :</p>
+          <p data-testid="task-details-difficulty-target">{{ task()?.difficulty }}</p>
+        </div>
+      }
+
+      @if( !!task()?.time ) {
+        <div data-testid="task-details-time-wrapper">
+          <p>Time estimate :</p>
+          <p data-testid="task-details-time-target">{{ task()?.time }}</p>
+        </div>
+      }
+
+      <hr />
+
       <div>
         <p>Created At:</p>
         <p data-testid="task-details-createdAt">{{ task()?.createdAt | timestampDate }}</p>

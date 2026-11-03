@@ -2,6 +2,8 @@
   <td>{{ task.name }}</td>
   <td>{{ task.description }}</td>
   <td>{{ task.status }}</td>
+  <td>{{ task.difficulty }}</td>
+  <td>{{ task.time }}</td>
   <td>{{ task.createdAt | timestampDate }}</td>
   <td>
     @if(undefined !== task.updatedAt) {
