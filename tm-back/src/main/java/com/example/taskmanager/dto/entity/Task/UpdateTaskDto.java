@@ -6,6 +6,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -14,6 +15,7 @@ import static com.example.taskmanager.service.TaskService.*;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 public class UpdateTaskDto {
     @NotBlank(message = "The name of the task should not be empty.")
     @Size(min = 2, max = 256, message = "The name of the task should be between {min} and {max} characters.")
