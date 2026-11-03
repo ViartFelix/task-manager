@@ -56,6 +56,8 @@ describe('TaskCreateFormComponent', () => {
         name: 'second name',
         description: 'second description',
         status: TaskStatus.DONE,
+        difficulty: 11,
+        time: 3
       }
 
       fixture.componentRef.setInput('initial', first)

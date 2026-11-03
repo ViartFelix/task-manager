@@ -121,7 +121,7 @@ export class TaskRessourceFormComponent implements OnInit {
 
     const { description, difficulty, time }: Record<string, FormControl<null | string | number>> = this.taskForm.controls
 
-    if( null !== description.value && 0 !== (description.value as string).length ) {
+    if( description.value && 0 !== (description.value as string).length ) {
       data.description = description.value! as string
     }
 
