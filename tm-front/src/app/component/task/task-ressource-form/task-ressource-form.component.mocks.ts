@@ -1,9 +1,16 @@
 import {
   TaskRessourceFormComponent,
-  TaskRessourceFormInputPayload, TaskRessourceFormPayload,
+  TaskRessourceFormInputPayload,
+  TaskRessourceFormPayload,
 } from "./task-ressource-form.component";
 import {TaskStatus} from "../../../core/enum/model/task-status";
 import {ValidationErrorKey} from "../../../core/type/validation-error-key";
+import {
+  TASK_MAX_DIFFICULTY,
+  TASK_MAX_TIME_ESTIMATE,
+  TASK_MIN_DIFFICULTY,
+  TASK_MIN_TIME_ESTIMATE
+} from "../../../core/model/task";
 
 export type TaskFormFields = ReturnType<TaskRessourceFormComponent['taskForm']['getRawValue']>
 
@@ -29,21 +36,13 @@ export type TaskFormCasesSingle = {
 export const TEST_ID_KEY_NAME_DICT: Record<keyof TaskFormFields, string> = {
   name: 'input-name-target',
   description: 'input-description-target',
-  status: 'input-status-target'
+  status: 'input-status-target',
+  difficulty: 'input-difficulty-target',
+  time: 'input-time-target'
 }
 
-export type DefaultFieldsValuesDictValue = string | TaskStatus
-
-/**
- * What the default values of the form should be
- * Key is the name of the form control
- * Value is what its' default value should be
- */
-export const DEFAULT_FIELDS_VALUES_DICT: Record<keyof TaskFormFields, DefaultFieldsValuesDictValue> = {
-  name: '',
-  description: '',
-  status: TaskStatus.TODO
-}
+/** Names of all the form controls. */
+export const TASK_FORM_FIELD_NAMES = Object.keys(TEST_ID_KEY_NAME_DICT) as (keyof TaskFormFields)[]
 
 export type TaskFormTestCases = readonly TaskFormCasesSingle[]
 
@@ -63,7 +62,9 @@ export const TASK_FORM_CASES: TaskFormTestCases = [
       fields: {
         name: 'i am a task !',
         status: TaskStatus.TODO,
-        description: ''
+        description: '',
+        difficulty: null,
+        time: null,
       }
     }
   }, {
@@ -82,7 +83,9 @@ export const TASK_FORM_CASES: TaskFormTestCases = [
       fields: {
         name: 'i am another task !',
         status: TaskStatus.IN_REVIEW,
-        description: 'I am a description, hello !'
+        description: 'I am a description, hello !',
+        difficulty: null,
+        time: null
       }
     }
   }, {
@@ -100,7 +103,9 @@ export const TASK_FORM_CASES: TaskFormTestCases = [
       fields: {
         name: 'pet the dog',
         status: TaskStatus.DONE,
-        description: ''
+        description: '',
+        difficulty: null,
+        time: null,
       }
     }
   }, {
@@ -118,7 +123,78 @@ export const TASK_FORM_CASES: TaskFormTestCases = [
       fields: {
         name: 'go to the cinema',
         status: TaskStatus.IN_PROGRESS,
-        description: ''
+        description: '',
+        difficulty: null,
+        time: null,
+      }
+    }
+  }, {
+    name: 'with a set difficulty',
+    initial: {
+      name: 'buy bus tickets',
+      status: TaskStatus.TODO,
+      description: '',
+      difficulty: 11
+    },
+    expected: {
+      output: {
+        name: 'buy bus tickets',
+        status: TaskStatus.TODO,
+        difficulty: 11,
+      },
+      fields: {
+        name: 'buy bus tickets',
+        status: TaskStatus.TODO,
+        description: '',
+        difficulty: 11,
+        time: null,
+      }
+    }
+  }, {
+    name: 'with a set time estimate',
+    initial: {
+      name: 'write a story about an australian shepherd',
+      status: TaskStatus.TODO,
+      description: '',
+      time: 6,
+    },
+    expected: {
+      output: {
+        name: 'write a story about an australian shepherd',
+        status: TaskStatus.TODO,
+        time: 6,
+      },
+      fields: {
+        name: 'write a story about an australian shepherd',
+        status: TaskStatus.TODO,
+        description: '',
+        time: 6,
+        difficulty: null,
+      }
+    }
+  }, {
+    name: 'with all optional fields',
+    initial: {
+      name: 'write a cute story about a maine coon',
+      status: TaskStatus.DONE,
+      description: 'the maine coon HAS to be pet by his owner at least 3 times in the story.',
+      difficulty: 3,
+      time: 11,
+    },
+    expected: {
+      output: {
+        name: 'write a cute story about a maine coon',
+        status: TaskStatus.DONE,
+        description: 'the maine coon HAS to be pet by his owner at least 3 times in the story.',
+        difficulty: 3,
+        time: 11,
+      },
+      fields: {
+        name: 'write a cute story about a maine coon',
+        status: TaskStatus.DONE,
+        description: 'the maine coon HAS to be pet by his owner at least 3 times in the story.',
+        difficulty: 3,
+        time: 11,
       }
     }
   }
@@ -126,6 +202,18 @@ export const TASK_FORM_CASES: TaskFormTestCases = [
 
 export type TaskFormSingleInvalidCase = {case: string, value: unknown, error: ValidationErrorKey}
 export type TaskFormAllInvalidCases = Record<keyof TaskFormFields, TaskFormSingleInvalidCase[]>
+
+/** Test cases for a numeric field that has a minimum (greater than 0) and a maximum. */
+const getInvalidRangeCases = (min: number, max: number): TaskFormSingleInvalidCase[] => [
+  { case: 'when equal to 0', value: 0, error: 'min' },
+  { case: 'when barely more than 0 (Number.MIN_VALUE)', value: Number.MIN_VALUE, error: 'min' },
+  { case: 'when just under the min', value: min - 1, error: 'min' },
+  { case: 'when a lot less than the min', value: -Number.MAX_VALUE, error: 'min' },
+  { case: 'when equal to -Infinity', value: -Infinity, error: 'min' },
+  { case: 'when just over the max', value: max + 1, error: 'max' },
+  { case: 'when a lot more than the max', value: Number.MAX_VALUE, error: 'max' },
+  { case: 'when equal to Infinity', value: Infinity, error: 'max' },
+]
 
 /**
  * Test cases for an invalid form.
@@ -143,7 +231,9 @@ export const TASK_FORM_INVALID_CASES: TaskFormAllInvalidCases = {
   status: [
     { case: 'when null (required)', value: null, error: 'required' },
     { case: 'with a value that is not a TaskStatus (enumValidator)', value: 'NOT_A_STATUS', error: 'enumValidator' },
-  ]
+  ],
+  difficulty: getInvalidRangeCases(TASK_MIN_DIFFICULTY, TASK_MAX_DIFFICULTY),
+  time: getInvalidRangeCases(TASK_MIN_TIME_ESTIMATE, TASK_MAX_TIME_ESTIMATE),
 }
 
 export type TaskFormSingleValidCase = {case: string, value: unknown}
@@ -164,38 +254,43 @@ export const TASK_FORM_VALID_CASES: TaskFormAllValidCases = {
   ],
   status: Object.values(TaskStatus)
     .map((status) => ({ case: `with the ${status} status`, value: status })),
+  difficulty: [
+    { case: 'when equal to the minimum', value: TASK_MIN_DIFFICULTY },
+    { case: 'when equal to the maximum', value: TASK_MAX_DIFFICULTY },
+    { case: 'when value is null', value: null }
+  ],
+  time: [
+    { case: 'when equal to the minimum', value: TASK_MIN_TIME_ESTIMATE },
+    { case: 'when equal to the maximum', value: TASK_MAX_TIME_ESTIMATE },
+    { case: 'when value is null', value: null }
+  ]
 }
 
 /**
- * Dict that retains a Task Status and what the value from the task Service after a titleCase pipe will be
- * Key = Task status
- * Value = Raw string from the service and pipe
- * @see {TaskService.getTaskStatusString}
+ * Test cases for the buttons clearing an optional field.
+ * "buttonWrapperTestId" is the "data-testid" of the element wrapping the button in the component's HTML
  */
-export const TITLE_CASE_TASK_STATUS_ENUM_DICT: Record<TaskStatus, string> = {
-  [TaskStatus.TODO]: 'Todo',
-  [TaskStatus.IN_PROGRESS]: 'In Progress',
-  [TaskStatus.IN_REVIEW]: 'In Review',
-  [TaskStatus.DONE]: 'Done',
-}
+export const TASK_FORM_CLEAR_BUTTON_CASES = [
+  { field: 'difficulty', otherField: 'time', buttonWrapperTestId: 'input-difficulty-enable-button' },
+  { field: 'time', otherField: 'difficulty', buttonWrapperTestId: 'input-time-estimate-enable-button' },
+] as const
 
 /**
- * All data-testid of the app-input-error-display of the form.
+ * Test cases for the labels displaying the value of an optional field.
+ * "wrapperTestId" is the "data-testid" of the element wrapping the field in the component's HTML
  */
-export const TASK_FORM_ERROR_FIELDS_DATA_TEST_ID: string[] = [
-  'input-name-error-display',
-  'input-description-error-display',
-  'input-status-error-display'
-]
+export const TASK_FORM_VALUE_LABEL_CASES = [
+  { field: 'difficulty', labelName: 'Difficulty', wrapperTestId: 'input-difficulty', defaultMax: TASK_MAX_DIFFICULTY },
+  { field: 'time', labelName: 'Time estimate', wrapperTestId: 'input-time-estimate', defaultMax: TASK_MAX_TIME_ESTIMATE },
+] as const
 
 /**
  * Dict matching the name of a field alongside his error display data-testid
  */
-export const TASK_FORM_ERROR_TEST_ID_FIELD: Record<
-  keyof TaskFormFields,
-  typeof TASK_FORM_ERROR_FIELDS_DATA_TEST_ID[keyof typeof TASK_FORM_ERROR_FIELDS_DATA_TEST_ID]
-> = {
+export const TASK_FORM_ERROR_TEST_ID_FIELD: Record<keyof TaskFormFields, string> = {
   name: 'input-name-error-display',
   description: 'input-description-error-display',
   status: 'input-status-error-display',
+  difficulty: 'input-difficulty-error-display',
+  time: 'input-time-error-display',
 }

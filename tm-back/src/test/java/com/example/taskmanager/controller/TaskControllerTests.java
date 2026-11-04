@@ -45,6 +45,9 @@ public class TaskControllerTests {
     @MockitoBean
     private TaskService service;
 
+    private static final LocalDateTime CREATED_AT = LocalDateTime.of(2000, 1, 20, 15, 30, 45);
+    private static final LocalDateTime UPDATED_AT = LocalDateTime.of(2005, 8, 14, 9, 45, 18);
+
     /**
      * Invalid bodies shared by the create and update endpoints (same validation rules).
      */
@@ -59,29 +62,52 @@ public class TaskControllerTests {
                         "{\"name\": \"Buy bread\", \"description\": \"" + "a".repeat(2049) + "\", \"status\": \"TODO\"}"
                 ),
                 Arguments.of("unknown status", "{\"name\": \"Buy bread\", \"status\": \"NOPE\"}"),
-                Arguments.of("malformed json", "{\"name\": ")
+                Arguments.of("malformed json", "{\"name\": "),
+                Arguments.of("difficulty too small", "{\"name\": \"Buy bread\", \"status\": \"TODO\", \"difficulty\": -17}"),
+                Arguments.of("difficulty too high", "{\"name\": \"Buy bread\", \"status\": \"TODO\", \"difficulty\": 9999}"),
+                Arguments.of("time too small", "{\"name\": \"Buy bread\", \"status\": \"TODO\", \"time\": -34}"),
+                Arguments.of("time too high", "{\"name\": \"Buy bread\", \"status\": \"TODO\", \"time\": 8765}")
         );
     }
 
     @Test
     void shouldReturnAllTasksAsJsonWhenCallingGetAll() throws Exception {
         List<ReadTaskDto> tasks = List.of(
-                new ReadTaskDto(
-                        1,
-                        "Pet the dog",
-                        "Go pet the cute bernese mountain dog.",
-                        TaskStatus.TODO,
-                        LocalDateTime.of(2000, 1, 20, 15, 30, 45),
-                        null
-                ),
-                new ReadTaskDto(
-                        2,
-                        "Go take a nap",
-                        null,
-                        TaskStatus.IN_PROGRESS,
-                        LocalDateTime.of(2000, 1, 20, 15, 30, 45),
-                        LocalDateTime.of(2005, 8, 14, 9, 45, 18)
-                )
+                // with description but without difficulty and time
+                ReadTaskDto.builder()
+                        .id(1)
+                        .name("Pet the dog")
+                        .description("Go pet the cute bernese mountain dog.")
+                        .status(TaskStatus.TODO)
+                        .difficulty(null)
+                        .time(null)
+                        .createdAt(CREATED_AT)
+                        .updatedAt(null)
+                        .build(),
+
+                // without optional fields
+                ReadTaskDto.builder()
+                        .id(2)
+                        .name("Go take a nap")
+                        .description(null)
+                        .status(TaskStatus.IN_PROGRESS)
+                        .difficulty(null)
+                        .time(null)
+                        .createdAt(CREATED_AT)
+                        .updatedAt(null)
+                        .build(),
+
+                // with all fields (including optionals)
+                ReadTaskDto.builder()
+                        .id(3)
+                        .name("Pet the cat")
+                        .description("The cute maine coon")
+                        .status(TaskStatus.IN_REVIEW)
+                        .difficulty(12)
+                        .time(3)
+                        .createdAt(CREATED_AT)
+                        .updatedAt(UPDATED_AT)
+                        .build()
         );
 
         when(this.service.getAllTasks()).thenReturn(tasks);
@@ -89,17 +115,35 @@ public class TaskControllerTests {
         this.mockMvc.perform(get("/task"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$.length()").value(3))
+
                 .andExpect(jsonPath("$[0].id").value(1))
                 .andExpect(jsonPath("$[0].name").value("Pet the dog"))
                 .andExpect(jsonPath("$[0].description").value("Go pet the cute bernese mountain dog."))
                 .andExpect(jsonPath("$[0].status").value("TODO"))
                 .andExpect(jsonPath("$[0].createdAt").value("2000-01-20T15:30:45"))
                 .andExpect(jsonPath("$[0].updatedAt").isEmpty())
+                .andExpect(jsonPath("$[0].difficulty").isEmpty())
+                .andExpect(jsonPath("$[0].time").isEmpty())
+
                 .andExpect(jsonPath("$[1].id").value(2))
+                .andExpect(jsonPath("$[1].name").value("Go take a nap"))
                 .andExpect(jsonPath("$[1].description").isEmpty())
                 .andExpect(jsonPath("$[1].status").value("IN_PROGRESS"))
-                .andExpect(jsonPath("$[1].updatedAt").value("2005-08-14T09:45:18"));
+                .andExpect(jsonPath("$[1].createdAt").value("2000-01-20T15:30:45"))
+                .andExpect(jsonPath("$[1].updatedAt").isEmpty())
+                .andExpect(jsonPath("$[1].difficulty").isEmpty())
+                .andExpect(jsonPath("$[1].time").isEmpty())
+
+                .andExpect(jsonPath("$[2].id").value(3))
+                .andExpect(jsonPath("$[2].name").value("Pet the cat"))
+                .andExpect(jsonPath("$[2].description").value("The cute maine coon"))
+                .andExpect(jsonPath("$[2].status").value("IN_REVIEW"))
+                .andExpect(jsonPath("$[2].createdAt").value("2000-01-20T15:30:45"))
+                .andExpect(jsonPath("$[2].updatedAt").value("2005-08-14T09:45:18"))
+                .andExpect(jsonPath("$[2].difficulty").value(12))
+                .andExpect(jsonPath("$[2].time").value(3))
+        ;
 
         verify(this.service).getAllTasks();
         verifyNoMoreInteractions(this.service);
@@ -116,14 +160,16 @@ public class TaskControllerTests {
 
     @Test
     void shouldReturnTheGivenTaskWhenCallingGetOneTask() throws Exception {
-        ReadTaskDto dto = new ReadTaskDto(
-                1,
-                "Eat at peppino's pizzeria.",
-                "With Vincent.",
-                TaskStatus.DONE,
-                LocalDateTime.of(2000, 1, 20, 15, 30, 45),
-                null
-        );
+        ReadTaskDto dto = ReadTaskDto.builder()
+                .id(1)
+                .name("Eat at peppino's pizzeria.")
+                .description("With Vincent.")
+                .status(TaskStatus.DONE)
+                .createdAt(CREATED_AT)
+                .updatedAt(null)
+                .difficulty(12)
+                .time(null)
+                .build();
 
         when(this.service.findTask(1)).thenReturn(dto);
 
@@ -134,6 +180,8 @@ public class TaskControllerTests {
                 .andExpect(jsonPath("$.name").value("Eat at peppino's pizzeria."))
                 .andExpect(jsonPath("$.description").value("With Vincent."))
                 .andExpect(jsonPath("$.status").value("DONE"))
+                .andExpect(jsonPath("$.difficulty").value(12))
+                .andExpect(jsonPath("$.time").isEmpty())
                 .andExpect(jsonPath("$.createdAt").value("2000-01-20T15:30:45"))
                 .andExpect(jsonPath("$.updatedAt").isEmpty());
 
@@ -144,15 +192,6 @@ public class TaskControllerTests {
     @ParameterizedTest
     @ValueSource(ints = {0, -1, 999, Integer.MAX_VALUE, Integer.MIN_VALUE, Integer.MAX_VALUE + 1, Integer.MIN_VALUE - 1})
     void shouldReturnNotFoundWhenTheGivenTaskIdDoesNotExistWhenCallingGetOneTask(int id) throws Exception {
-        ReadTaskDto dto = new ReadTaskDto(
-                1,
-                "Eat at peppino's pizzeria.",
-                "With Vincent.",
-                TaskStatus.DONE,
-                LocalDateTime.of(2000, 1, 20, 15, 30, 45),
-                null
-            );
-
         when(this.service.findTask(anyInt()))
                 .thenThrow(new RessourceNotFoundException("Not found !"));
 
@@ -166,15 +205,24 @@ public class TaskControllerTests {
 
     @Test
     void shouldReturnCreatedTaskWhenCreatingAValidTask() throws Exception {
-        CreateTaskDto request = new CreateTaskDto("Buy bread", "At the bakery", TaskStatus.IN_REVIEW);
-        ReadTaskDto created = new ReadTaskDto(
-                1,
-                "Buy bread",
-                "At the bakery",
-                TaskStatus.IN_REVIEW,
-                LocalDateTime.of(2000, 1, 20, 15, 30, 45),
-                null
-        );
+        CreateTaskDto request = CreateTaskDto.builder()
+                .name("Buy bread")
+                .description("At the bakery")
+                .status(TaskStatus.IN_REVIEW)
+                .time(11)
+                .difficulty(2)
+                .build();
+
+        ReadTaskDto created = ReadTaskDto.builder()
+                .id(1)
+                .name("Buy bread")
+                .description("At the bakery")
+                .status(TaskStatus.IN_REVIEW)
+                .time(11)
+                .difficulty(2)
+                .createdAt(CREATED_AT)
+                .updatedAt(null)
+                .build();
 
         when(this.service.createTask(request)).thenReturn(created);
 
@@ -187,6 +235,8 @@ public class TaskControllerTests {
                 .andExpect(jsonPath("$.name").value("Buy bread"))
                 .andExpect(jsonPath("$.description").value("At the bakery"))
                 .andExpect(jsonPath("$.status").value("IN_REVIEW"))
+                .andExpect(jsonPath("$.difficulty").value(2))
+                .andExpect(jsonPath("$.time").value(11))
                 .andExpect(jsonPath("$.createdAt").value("2000-01-20T15:30:45"))
                 .andExpect(jsonPath("$.updatedAt").isEmpty());
 
@@ -207,15 +257,24 @@ public class TaskControllerTests {
 
     @Test
     void shouldReturnUpdatedTaskWhenUpdatingAnExistingTask() throws Exception {
-        UpdateTaskDto request = new UpdateTaskDto("Eat at Peppino's pizzeria.", "With Vincent.", TaskStatus.TODO);
-        ReadTaskDto updated = new ReadTaskDto(
-                1,
-                "Eat at Peppino's pizzeria.",
-                "With Vincent.",
-                TaskStatus.TODO,
-                LocalDateTime.of(2000, 1, 20, 15, 30, 45),
-                LocalDateTime.of(2005, 8, 14, 9, 45, 18)
-        );
+        UpdateTaskDto request = UpdateTaskDto.builder()
+                .name("Eat at Peppino's pizzeria.")
+                .description("With Vincent.")
+                .status(TaskStatus.TODO)
+                .difficulty(9)
+                .time(10)
+                .build();
+
+        ReadTaskDto updated = ReadTaskDto.builder()
+                .id(1)
+                .name("Eat at Peppino's pizzeria.")
+                .description("With Vincent.")
+                .status(TaskStatus.TODO)
+                .difficulty(3)
+                .time(5)
+                .createdAt(CREATED_AT)
+                .updatedAt(UPDATED_AT)
+                .build();
 
         when(this.service.updateTask(1, request)).thenReturn(updated);
 
@@ -228,6 +287,49 @@ public class TaskControllerTests {
                 .andExpect(jsonPath("$.name").value("Eat at Peppino's pizzeria."))
                 .andExpect(jsonPath("$.description").value("With Vincent."))
                 .andExpect(jsonPath("$.status").value("TODO"))
+                .andExpect(jsonPath("$.difficulty").value(3))
+                .andExpect(jsonPath("$.time").value(5))
+                .andExpect(jsonPath("$.createdAt").value("2000-01-20T15:30:45"))
+                .andExpect(jsonPath("$.updatedAt").value("2005-08-14T09:45:18"));
+
+        verify(this.service).updateTask(1, request);
+        verifyNoMoreInteractions(this.service);
+    }
+
+    @Test
+    void shouldCleanOptionalFieldsWhenUpdatingAnExistingTask() throws Exception {
+        UpdateTaskDto request = UpdateTaskDto.builder()
+                .name("Eat at Peppino's pizzeria.")
+                .description(null)
+                .status(TaskStatus.TODO)
+                .difficulty(null)
+                .time(null)
+                .build();
+
+        ReadTaskDto updated = ReadTaskDto.builder()
+                .id(1)
+                .name("Eat at Peppino's pizzeria.")
+                .description(null)
+                .status(TaskStatus.TODO)
+                .difficulty(null)
+                .time(null)
+                .createdAt(CREATED_AT)
+                .updatedAt(UPDATED_AT)
+                .build();
+
+        when(this.service.updateTask(1, request)).thenReturn(updated);
+
+        this.mockMvc.perform(put("/task/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(this.objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.name").value("Eat at Peppino's pizzeria."))
+                .andExpect(jsonPath("$.description").isEmpty())
+                .andExpect(jsonPath("$.status").value("TODO"))
+                .andExpect(jsonPath("$.difficulty").isEmpty())
+                .andExpect(jsonPath("$.time").isEmpty())
                 .andExpect(jsonPath("$.createdAt").value("2000-01-20T15:30:45"))
                 .andExpect(jsonPath("$.updatedAt").value("2005-08-14T09:45:18"));
 
@@ -248,7 +350,13 @@ public class TaskControllerTests {
 
     @Test
     void shouldReturnNotFoundWhenUpdatingANonExistingTask() throws Exception {
-        UpdateTaskDto request = new UpdateTaskDto("Eat at Peppino's pizzeria.", "With Vincent.", TaskStatus.TODO);
+        UpdateTaskDto request = UpdateTaskDto.builder()
+                .name("Eat at Peppino's pizzeria.")
+                .description("With Vincent.")
+                .status(TaskStatus.TODO)
+                .difficulty(8)
+                .time(12)
+                .build();
 
         when(this.service.updateTask(999, request))
                 .thenThrow(new RessourceNotFoundException("Task with ID 999 not found."));

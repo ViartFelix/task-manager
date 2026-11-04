@@ -11,7 +11,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -21,6 +20,12 @@ public class TaskService {
 
     private final TaskRepository repository;
     private final TaskMapper taskMapper;
+
+    public static final int MIN_TASK_DIFFICULTY = 1;
+    public static final int MAX_TASK_DIFFICULTY = 13;
+
+    public static final int MIN_TASK_TIME_ESTIMATE = 1;
+    public static final int MAX_TASK_TIME_ESTIMATE = 13;
 
     public List<ReadTaskDto> getAllTasks() {
         return this.repository
@@ -53,6 +58,8 @@ public class TaskService {
         task.setName(request.getName());
         task.setDescription(request.getDescription());
         task.setStatus(request.getStatus());
+        task.setDifficulty(request.getDifficulty());
+        task.setTime(request.getTime());
 
         return this.taskMapper.toDto(this.repository.save(task));
     }

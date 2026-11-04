@@ -13,6 +13,8 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 
+import static com.example.taskmanager.service.TaskService.*;
+
 @Component
 @Profile({ "dev" })
 @RequiredArgsConstructor
@@ -38,17 +40,29 @@ public class DatabaseSeeder implements CommandLineRunner {
         ArrayList<Task> allTasks = new ArrayList<>();
 
         for (int i = 1; i <= count; i++) {
-            Task task = new Task();
-            task.setName(faker.lorem().sentence());
-            task.setStatus(faker.random().nextEnum(TaskStatus.class));
+            Task.TaskBuilder builder = new Task().toBuilder();
+            builder.name(faker.lorem().sentence());
+            builder.status(faker.random().nextEnum(TaskStatus.class));
 
             if( faker.bool().bool() ) {
                 List<String> sentences = faker.lorem().sentences(faker.number().numberBetween(1, 5));
 
-                task.setDescription(String.join("", sentences));
+                builder.description(String.join("", sentences));
             }
 
-            allTasks.add(task);
+            if( faker.bool().bool() ) {
+                builder.difficulty(
+                        faker.random().nextInt(MIN_TASK_DIFFICULTY, MAX_TASK_DIFFICULTY)
+                );
+            }
+
+            if( faker.bool().bool() ) {
+                builder.time(
+                        faker.random().nextInt(MIN_TASK_TIME_ESTIMATE, MAX_TASK_TIME_ESTIMATE)
+                );
+            }
+
+            allTasks.add(builder.build());
         }
 
         return allTasks.stream().toList();
