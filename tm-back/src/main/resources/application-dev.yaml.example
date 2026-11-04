@@ -23,3 +23,10 @@ app:
   cors:
     allowed-origins:
       - http://localhost:4200
+
+  jwt:
+    # At least 32 chars
+    secret:
+
+    # In seconds
+    expiry:

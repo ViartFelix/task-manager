@@ -18,3 +18,7 @@ app:
   cors:
     allowed-origins:
       - "*"
+
+  jwt:
+    secret: "abcdefghijklmnopqrstuvwxyz123456789"
+    expiry: 86400 # 24h
