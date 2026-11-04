@@ -41,20 +41,8 @@ export const TEST_ID_KEY_NAME_DICT: Record<keyof TaskFormFields, string> = {
   time: 'input-time-target'
 }
 
-export type DefaultFieldsValuesDictValue = string | TaskStatus | null
-
-/**
- * What the default values of the form should be
- * Key is the name of the form control
- * Value is what its default value should be
- */
-export const DEFAULT_FIELDS_VALUES_DICT: Record<keyof TaskFormFields, DefaultFieldsValuesDictValue> = {
-  name: '',
-  description: '',
-  status: TaskStatus.TODO,
-  difficulty: null,
-  time: null,
-}
+/** Names of all the form controls. */
+export const TASK_FORM_FIELD_NAMES = Object.keys(TEST_ID_KEY_NAME_DICT) as (keyof TaskFormFields)[]
 
 export type TaskFormTestCases = readonly TaskFormCasesSingle[]
 
@@ -215,6 +203,18 @@ export const TASK_FORM_CASES: TaskFormTestCases = [
 export type TaskFormSingleInvalidCase = {case: string, value: unknown, error: ValidationErrorKey}
 export type TaskFormAllInvalidCases = Record<keyof TaskFormFields, TaskFormSingleInvalidCase[]>
 
+/** Test cases for a numeric field that has a minimum (greater than 0) and a maximum. */
+const getInvalidRangeCases = (min: number, max: number): TaskFormSingleInvalidCase[] => [
+  { case: 'when equal to 0', value: 0, error: 'min' },
+  { case: 'when barely more than 0 (Number.MIN_VALUE)', value: Number.MIN_VALUE, error: 'min' },
+  { case: 'when just under the min', value: min - 1, error: 'min' },
+  { case: 'when a lot less than the min', value: -Number.MAX_VALUE, error: 'min' },
+  { case: 'when equal to -Infinity', value: -Infinity, error: 'min' },
+  { case: 'when just over the max', value: max + 1, error: 'max' },
+  { case: 'when a lot more than the max', value: Number.MAX_VALUE, error: 'max' },
+  { case: 'when equal to Infinity', value: Infinity, error: 'max' },
+]
+
 /**
  * Test cases for an invalid form.
  */
@@ -232,24 +232,8 @@ export const TASK_FORM_INVALID_CASES: TaskFormAllInvalidCases = {
     { case: 'when null (required)', value: null, error: 'required' },
     { case: 'with a value that is not a TaskStatus (enumValidator)', value: 'NOT_A_STATUS', error: 'enumValidator' },
   ],
-  difficulty: [
-    { case: 'when equal to 0', value: 0, error: 'min' },
-    { case: 'when less than the min', value: -55, error: 'min' },
-    { case: 'when a lot less than the min', value: Number.MIN_VALUE, error: 'min' },
-    { case: 'when a less than the javascript min (overflow)', value: Number.MIN_VALUE - 1, error: 'min' },
-    { case: 'when more than the max', value: 108, error: 'max' },
-    { case: 'when a lot more than the max', value: Number.MAX_VALUE, error: 'max' },
-    { case: 'when a less more the javascript max (overflow)', value: Number.MAX_VALUE - 1, error: 'max' },
-  ],
-  time: [
-    { case: 'when equal to 0', value: 0, error: 'min' },
-    { case: 'when less than the min', value: -55, error: 'min' },
-    { case: 'when a lot less than the min', value: Number.MIN_VALUE, error: 'min' },
-    { case: 'when a less than the javascript min (overflow)', value: Number.MIN_VALUE - 1, error: 'min' },
-    { case: 'when more than the max', value: 108, error: 'max' },
-    { case: 'when a lot more than the max', value: Number.MAX_VALUE, error: 'max' },
-    { case: 'when a less more the javascript max (overflow)', value: Number.MAX_VALUE - 1, error: 'max' },
-  ]
+  difficulty: getInvalidRangeCases(TASK_MIN_DIFFICULTY, TASK_MAX_DIFFICULTY),
+  time: getInvalidRangeCases(TASK_MIN_TIME_ESTIMATE, TASK_MAX_TIME_ESTIMATE),
 }
 
 export type TaskFormSingleValidCase = {case: string, value: unknown}
@@ -283,36 +267,27 @@ export const TASK_FORM_VALID_CASES: TaskFormAllValidCases = {
 }
 
 /**
- * Dict that retains a Task Status and what the value from the task Service after a titleCase pipe will be
- * Key = Task status
- * Value = Raw string from the service and pipe
- * @see {TaskService.getTaskStatusString}
+ * Test cases for the buttons clearing an optional field.
+ * "buttonWrapperTestId" is the "data-testid" of the element wrapping the button in the component's HTML
  */
-export const TITLE_CASE_TASK_STATUS_ENUM_DICT: Record<TaskStatus, string> = {
-  [TaskStatus.TODO]: 'Todo',
-  [TaskStatus.IN_PROGRESS]: 'In Progress',
-  [TaskStatus.IN_REVIEW]: 'In Review',
-  [TaskStatus.DONE]: 'Done',
-}
+export const TASK_FORM_CLEAR_BUTTON_CASES = [
+  { field: 'difficulty', otherField: 'time', buttonWrapperTestId: 'input-difficulty-enable-button' },
+  { field: 'time', otherField: 'difficulty', buttonWrapperTestId: 'input-time-estimate-enable-button' },
+] as const
 
 /**
- * All data-testid of the app-input-error-display of the form.
+ * Test cases for the labels displaying the value of an optional field.
+ * "wrapperTestId" is the "data-testid" of the element wrapping the field in the component's HTML
  */
-export const TASK_FORM_ERROR_FIELDS_DATA_TEST_ID: string[] = [
-  'input-name-error-display',
-  'input-description-error-display',
-  'input-status-error-display',
-  'input-difficulty-error-display',
-  'input-time-error-display',
-]
+export const TASK_FORM_VALUE_LABEL_CASES = [
+  { field: 'difficulty', labelName: 'Difficulty', wrapperTestId: 'input-difficulty', defaultMax: TASK_MAX_DIFFICULTY },
+  { field: 'time', labelName: 'Time estimate', wrapperTestId: 'input-time-estimate', defaultMax: TASK_MAX_TIME_ESTIMATE },
+] as const
 
 /**
  * Dict matching the name of a field alongside his error display data-testid
  */
-export const TASK_FORM_ERROR_TEST_ID_FIELD: Record<
-  keyof TaskFormFields,
-  typeof TASK_FORM_ERROR_FIELDS_DATA_TEST_ID[keyof typeof TASK_FORM_ERROR_FIELDS_DATA_TEST_ID]
-> = {
+export const TASK_FORM_ERROR_TEST_ID_FIELD: Record<keyof TaskFormFields, string> = {
   name: 'input-name-error-display',
   description: 'input-description-error-display',
   status: 'input-status-error-display',

@@ -136,14 +136,6 @@ export class TaskRessourceFormComponent implements OnInit {
     this.taskSubmit.emit(data)
   }
 
-  public get difficultyEnabled(): boolean {
-    return !(null === this.taskForm.controls.difficulty.getRawValue())
-  }
-
-  public get timeEstimateEnabled(): boolean {
-    return !(null === this.taskForm.controls.time.getRawValue())
-  }
-
   public onDifficultyButtonClick(): void {
     const control: FormControl<number | null> = this.taskForm.controls.difficulty
 
@@ -162,5 +154,21 @@ export class TaskRessourceFormComponent implements OnInit {
         ? this.fieldOptions().time.min
         : null
     )
+  }
+
+  public get difficultyValueLabel(): string {
+    const value: number | null = this.taskForm.controls.difficulty.value
+
+    return null === value
+      ? `None`
+      : `${value} / ${this.fieldOptions().difficulty.max}`
+  }
+
+  public get timeEstimateValueLabel(): string {
+    const value: number | null = this.taskForm.controls.time.value
+
+    return null === value
+      ? `None`
+      : `${value} / ${this.fieldOptions().time.max}`
   }
 }

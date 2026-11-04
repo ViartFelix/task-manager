@@ -26,53 +26,41 @@
   <div data-testid="input-difficulty">
     <div data-testid="input-difficulty-enable-button">
       <button type="button" (click)="onDifficultyButtonClick()">
-        @if( difficultyEnabled ) {
-          Disable difficulty
-        } @else {
-          Enable difficulty
-        }
+        Clear difficulty
       </button>
     </div>
 
-    @if( difficultyEnabled ) {
-      <label data-testid="input-difficulty-wrapper">
-        Difficulty ({{ taskForm.controls.difficulty.value }} / {{ fieldOptions().difficulty.max }})
-        <input
-          formControlName="difficulty"
-          data-testid="input-difficulty-target"
-          type="range"
-          [min]="fieldOptions().difficulty.min"
-          [max]="fieldOptions().difficulty.max"
-        />
-        <app-input-error-display data-testid="input-difficulty-error-display" [field]="taskForm.controls.difficulty" />
-      </label>
-    }
+    <label data-testid="input-difficulty-wrapper">
+      Difficulty ({{ difficultyValueLabel }})
+      <input
+        formControlName="difficulty"
+        data-testid="input-difficulty-target"
+        type="range"
+        [min]="fieldOptions().difficulty.min"
+        [max]="fieldOptions().difficulty.max"
+      />
+      <app-input-error-display data-testid="input-difficulty-error-display" [field]="taskForm.controls.difficulty" />
+    </label>
   </div>
 
   <div data-testid="input-time-estimate">
     <div data-testid="input-time-estimate-enable-button">
       <button type="button" (click)="onTimeEstimateButtonClick()">
-        @if( timeEstimateEnabled ) {
-          Disable time estimate
-        } @else {
-          Enable time estimate
-        }
+        Clear time estimate
       </button>
     </div>
 
-    @if( timeEstimateEnabled ) {
-      <label>
-        Time estimate ({{ taskForm.controls.time.value }} / {{ fieldOptions().time.max }})
-        <input
-          formControlName="time"
-          data-testid="input-time-target"
-          type="range"
-          [min]="fieldOptions().time.min"
-          [max]="fieldOptions().time.max"
-        />
-        <app-input-error-display data-testid="input-time-error-display" [field]="taskForm.controls.time" />
-      </label>
-    }
+    <label>
+      Time estimate ({{ timeEstimateValueLabel }})
+      <input
+        formControlName="time"
+        data-testid="input-time-target"
+        type="range"
+        [min]="fieldOptions().time.min"
+        [max]="fieldOptions().time.max"
+      />
+      <app-input-error-display data-testid="input-time-error-display" [field]="taskForm.controls.time" />
+    </label>
   </div>
 
   <div class="button-wrapper">
