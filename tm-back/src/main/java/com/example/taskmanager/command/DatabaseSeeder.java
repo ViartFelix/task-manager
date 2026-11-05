@@ -1,12 +1,17 @@
 package com.example.taskmanager.command;
 
+import com.example.taskmanager.configuration.security.SecurityConfig;
+import com.example.taskmanager.configuration.seeder.SeederProperties;
 import com.example.taskmanager.entity.Task;
+import com.example.taskmanager.entity.User;
 import com.example.taskmanager.enums.TaskStatus;
 import com.example.taskmanager.repository.TaskRepository;
+import com.example.taskmanager.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.datafaker.Faker;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
@@ -19,21 +24,29 @@ import static com.example.taskmanager.service.TaskService.*;
 @Profile({ "dev" })
 @RequiredArgsConstructor
 @Slf4j
+@EnableConfigurationProperties(SeederProperties.class)
 public class DatabaseSeeder implements CommandLineRunner {
 
     private final TaskRepository taskRepository;
+    private final UserRepository userRepository;
+
+    private final SecurityConfig security;
+
+    private final SeederProperties configuration;
 
     @Override
     public void run(String... args) throws Exception {
-        if( this.taskRepository.count() > 0 ) {
-            return;
-        }
-
         Faker faker = new Faker();
 
-        this.taskRepository.saveAll(this.createManyTasks(10, faker));
+        if( this.taskRepository.count() == 0 ) {
+            this.taskRepository.saveAll(this.createManyTasks(this.configuration.task().count(), faker));
+            log.info("Seeded {} task(s) in the DB", this.taskRepository.count());
+        }
 
-        log.info("Seeded {} task(s) in the DB", this.taskRepository.count());
+        if( this.userRepository.count() == 0 ) {
+            this.userRepository.saveAll(this.createManyUsers(this.configuration.user().count(), faker));
+            log.info("Seeded {} user(s) in the DB", this.userRepository.count());
+        }
     }
 
     private List<Task> createManyTasks(int count, Faker faker) {
@@ -66,5 +79,23 @@ public class DatabaseSeeder implements CommandLineRunner {
         }
 
         return allTasks.stream().toList();
+    }
+
+    private List<User> createManyUsers(int count, Faker faker) {
+        ArrayList<User> allUsers = new ArrayList<>();
+
+        for (int i = 1; i <= count; i++) {
+            User.UserBuilder builder = User.builder();
+
+            builder.username(faker.credentials().username() + i);
+            builder.displayName(faker.eldenRing().npc());
+            builder.password(
+                    this.security.passwordEncoder().encode(this.configuration.user().password())
+            );
+
+            allUsers.add(builder.build());
+        }
+
+        return allUsers;
     }
 }
