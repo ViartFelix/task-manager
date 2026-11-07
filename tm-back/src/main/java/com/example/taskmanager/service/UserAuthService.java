@@ -2,7 +2,6 @@ package com.example.taskmanager.service;
 
 import com.example.taskmanager.entity.User;
 import com.example.taskmanager.repository.UserRepository;
-import lombok.AllArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
