@@ -22,10 +22,22 @@ public class UserAuthService implements UserDetailsService {
                 .findByUsername(username)
                 .orElseThrow(() -> new UsernameNotFoundException("The user with the username \"" + username + "\" does not exist."));
 
+        return this.toUserDetails(foundUser);
+    }
+
+    public UserDetails loadUserById(Integer id) throws UsernameNotFoundException {
+        User foundUser = this.repository
+                .findById(id)
+                .orElseThrow(() -> new UsernameNotFoundException("The user with the ID #" + id + " does not exist."));
+
+        return this.toUserDetails(foundUser);
+    }
+
+    private UserDetails toUserDetails(User user) {
         org.springframework.security.core.userdetails.User.UserBuilder builder = org.springframework.security.core.userdetails.User.builder();
 
-        builder.username(foundUser.getUsername());
-        builder.password(foundUser.getPassword());
+        builder.username(user.getUsername());
+        builder.password(user.getPassword());
         builder.authorities(new ArrayList<>());
 
         return builder.build();
