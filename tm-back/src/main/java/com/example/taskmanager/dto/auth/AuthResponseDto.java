@@ -1,5 +1,6 @@
 package com.example.taskmanager.dto.auth;
 
+import com.example.taskmanager.dto.entity.User.ReadUserDto;
 import lombok.*;
 
 @Data
@@ -13,8 +14,5 @@ public class AuthResponseDto {
     private String token;
 
     // User details
-    private String username;
-    private String displayName;
-    private Integer id;
-
+    private ReadUserDto user;
 }

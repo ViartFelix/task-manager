@@ -6,7 +6,7 @@ import com.example.taskmanager.dto.auth.RegisterRequestDto;
 import com.example.taskmanager.dto.auth.UserResponseDto;
 import com.example.taskmanager.entity.User;
 import com.example.taskmanager.exception.entity.user.UserAlreadyExistsException;
-import com.example.taskmanager.mapper.entity.AuthDtoMapper;
+import com.example.taskmanager.mapper.AuthDtoMapper;
 import com.example.taskmanager.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;

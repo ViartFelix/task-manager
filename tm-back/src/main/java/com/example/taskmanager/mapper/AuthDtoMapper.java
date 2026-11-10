@@ -1,13 +1,18 @@
-package com.example.taskmanager.mapper.entity;
+package com.example.taskmanager.mapper;
 
 import com.example.taskmanager.dto.auth.AuthResponseDto;
 import com.example.taskmanager.dto.auth.UserResponseDto;
 import com.example.taskmanager.entity.User;
+import com.example.taskmanager.mapper.entity.UserMapper;
 import jakarta.validation.constraints.NotNull;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 @Component
+@RequiredArgsConstructor
 public class AuthDtoMapper {
+
+    private final UserMapper userMapper;
 
     public UserResponseDto toUserRegisterResponse(User user) {
         if( null == user ) {
@@ -27,9 +32,7 @@ public class AuthDtoMapper {
     ) {
         return AuthResponseDto.builder()
                 .token(token)
-                .displayName(user.getDisplayName())
-                .username(user.getUsername())
-                .id(user.getId())
+                .user(this.userMapper.toDto(user))
                 .build();
     }
 
