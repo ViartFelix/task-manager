@@ -3,6 +3,7 @@ package com.example.taskmanager.service;
 import com.example.taskmanager.entity.User;
 import com.example.taskmanager.repository.UserRepository;
 import com.example.taskmanager.support.AppEntityFactory;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -57,5 +58,17 @@ public class UserAuthServiceTest {
                 UsernameNotFoundException.class,
                 () -> this.service.loadUserByUsername("not_found_username")
         );
+    }
+
+    // ----------------------------------- loadUserById
+
+    @Test
+    @Disabled("Not implemented yet")
+    void shouldReturnASpringUserDetailsWhenCallingLoadUserById() {
+    }
+
+    @Test
+    @Disabled("Not implemented yet")
+    void shouldThrowAUsernameNotFoundExceptionWhenNoUserHasTheGivenId() {
     }
 }
