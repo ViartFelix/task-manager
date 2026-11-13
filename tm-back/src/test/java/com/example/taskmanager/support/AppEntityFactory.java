@@ -1,5 +1,6 @@
 package com.example.taskmanager.support;
 
+import com.example.taskmanager.dto.auth.UserResponseDto;
 import com.example.taskmanager.entity.Task;
 import com.example.taskmanager.entity.User;
 import com.example.taskmanager.enums.TaskStatus;
@@ -37,5 +38,12 @@ public class AppEntityFactory {
                 .password("password")
                 .createdAt(now)
                 .updatedAt(now);
+    }
+
+    public UserResponseDto.UserResponseDtoBuilder UserResponseDtoBuilder() {
+        return UserResponseDto.builder()
+                .id(5)
+                .displayName("John User")
+                .username("normal-user");
     }
 }

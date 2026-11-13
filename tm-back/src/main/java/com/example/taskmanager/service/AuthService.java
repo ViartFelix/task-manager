@@ -33,7 +33,7 @@ public class AuthService {
     private final AuthenticationManager authenticationManager;
 
     public String normaliseUsername(String username) {
-        return username.trim().toLowerCase(Locale.ROOT);
+        return username.trim().toLowerCase(Locale.ROOT).replaceAll("\\s+","_");
     }
 
     public UserResponseDto registerUser(RegisterRequestDto request) throws UserAlreadyExistsException {
