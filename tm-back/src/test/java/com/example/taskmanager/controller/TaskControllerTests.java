@@ -6,6 +6,7 @@ import com.example.taskmanager.dto.entity.Task.UpdateTaskDto;
 import com.example.taskmanager.enums.TaskStatus;
 import com.example.taskmanager.exception.entity.RessourceNotFoundException;
 import com.example.taskmanager.service.TaskService;
+import com.example.taskmanager.support.ImportAppSecurity;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -15,6 +16,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
@@ -34,6 +36,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @ExtendWith(SpringExtension.class)
 @WebMvcTest(controllers = TaskController.class)
+@ImportAppSecurity
+@WithMockUser
 @ActiveProfiles("test")
 public class TaskControllerTests {
     @Autowired
