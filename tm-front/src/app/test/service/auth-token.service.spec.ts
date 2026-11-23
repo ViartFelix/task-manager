@@ -82,7 +82,7 @@ describe('Auth Token Service', () => {
     })
 
     describe("getToken", () => {
-      // The test cases bellow has to be valid tokens, because of the "service.saveToken" call.
+      // The test cases below has to be valid tokens, because of the "service.saveToken" call.
       it.each([
         { name: 'mocked token', token: 'header.payload.signature', expected: 'header.payload.signature' },
         { name: 'big token', token: 'a'.repeat(50), expected: 'a'.repeat(50) }
