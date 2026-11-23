@@ -6,3 +6,5 @@ export interface SingleRawUser {
   displayName: Nullable<string>;
   id: number;
 }
+
+export interface WhoAmIResponse extends SingleRawUser {}

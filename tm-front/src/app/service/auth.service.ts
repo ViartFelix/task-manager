@@ -1,0 +1,65 @@
+import {computed, inject, Injectable, Signal, signal} from "@angular/core";
+import {HttpClient} from "@angular/common/http";
+import {Observable, tap} from "rxjs";
+import {LoginRequest, LoginResponse, RegisterRequest, RegisterResponse} from "../core/model/auth";
+import {API_URL} from "../consts";
+import {AuthTokenService} from "./auth-token.service";
+import {SingleRawUser} from "../core/model/user";
+
+/**
+ * Auth-related service.
+ */
+@Injectable({
+  providedIn: 'root'
+})
+export class AuthService {
+  private readonly http = inject(HttpClient);
+  private readonly tokenService = inject(AuthTokenService)
+
+  /**
+   * The currently authenticated user. undefined = not auth.
+   * For internal-class uses only.
+   */
+  private readonly internalAuthUser = signal<SingleRawUser | undefined>(undefined)
+
+  /**
+   * Is the user authenticated ?
+   */
+  public readonly isAuth = computed<boolean>(() => this.tokenService.hasToken() && undefined !== this.internalAuthUser())
+
+  /**
+   * Returns a read-only signal of the currently auth user.
+   * undefined = Not auth
+   */
+  public readonly authUser: Signal<SingleRawUser | undefined> = this.internalAuthUser.asReadonly()
+
+  /**
+   * Makes a request to login the user. Upon success, the token will be stored.
+   * @param request
+   */
+  public login(request: LoginRequest): Observable<LoginResponse> {
+    return this.http.post<LoginResponse>(`${API_URL}/auth/login`, request)
+      .pipe(
+        tap((result: LoginResponse) => {
+          this.tokenService.saveToken(result.token)
+          this.internalAuthUser.set(result.user)
+        })
+      )
+  }
+
+  /**
+   * Attempts to register the new user.
+   * @param request
+   */
+  public register(request: RegisterRequest): Observable<RegisterResponse> {
+    return this.http.post<RegisterResponse>(`${API_URL}/auth/register`, request)
+  }
+
+  /**
+   * Logs-out the user.
+   */
+  public logout(): void {
+    this.tokenService.removeToken();
+    this.internalAuthUser.set(undefined)
+  }
+}

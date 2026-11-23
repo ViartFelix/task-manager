@@ -19,7 +19,3 @@ export interface RegisterRequest {
 }
 
 export interface RegisterResponse extends SingleRawUser {}
-
-// ---
-
-export interface WhoAmIResponse extends SingleRawUser {}
