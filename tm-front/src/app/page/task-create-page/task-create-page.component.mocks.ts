@@ -34,30 +34,43 @@ export const TASK_FORM_OUTPUT_CASES: SingleTaskFormOutputCase[] = [
     data: {
       name: 'pet the dog',
       description: 'the cute samoyed',
-      status: TaskStatus.IN_REVIEW
+      status: TaskStatus.IN_REVIEW,
+      time: 8,
+      difficulty: 4,
     }
   },
   {
-    caseName: 'Without the description',
+    caseName: 'Without the description and the "todo" status',
     data: {
       name: 'pet the cat',
-      status: TaskStatus.TODO
+      status: TaskStatus.TODO,
+      difficulty: 11,
+      time: 10,
     }
   },
   {
-    caseName: 'With the "in progress" status',
+    caseName: 'With the "in progress" status and a set time',
     data: {
       name: 'pet the funny cat',
       description: 'the orange cat',
+      status: TaskStatus.IN_PROGRESS,
+      time: 9,
+    }
+  },
+  {
+    caseName: 'With the "done" status and a set difficulty',
+    data: {
+      name: 'pet the funny cat',
+      description: 'the orange cat',
+      status: TaskStatus.DONE,
+      difficulty: 3
+    }
+  },
+  {
+    caseName: 'Without any optional field',
+    data: {
+      name: 'pet the orange cat',
       status: TaskStatus.IN_PROGRESS
-    }
-  },
-  {
-    caseName: 'With the "done" status',
-    data: {
-      name: 'pet the funny cat',
-      description: 'the orange cat',
-      status: TaskStatus.DONE
     }
   }
 ]
@@ -73,5 +86,8 @@ export const TASK_SERVICE_RETURNED_CREATED_DATA: SingleRawTask = {
   name: 'pet the cat',
   description: 'the cute calico cat',
   status: TaskStatus.IN_PROGRESS,
-  createdAt: '2026-01-08T18:54:18+00:00'
+  createdAt: '2026-01-08T18:54:18+00:00',
+  difficulty: null,
+  time: null,
+  updatedAt: null,
 }

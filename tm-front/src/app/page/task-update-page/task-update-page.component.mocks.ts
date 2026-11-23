@@ -31,6 +31,9 @@ export const UPDATE_TASK_INITIAL_DATA: SingleRawTask = {
   description: 'the cute golden retriever',
   status: TaskStatus.IN_PROGRESS,
   createdAt: '2026-01-08T18:54:18+00:00',
+  difficulty: 8,
+  time: 3,
+  updatedAt: null,
 }
 
 /**
@@ -51,5 +54,7 @@ export const TASK_SERVICE_UPDATED_DATA: SingleRawTask = {
   description: 'the cute calico cat',
   status: TaskStatus.IN_PROGRESS,
   createdAt: '2026-01-08T18:54:18+00:00',
-  updatedAt: '2026-09-18T14:51:36+00:00'
+  updatedAt: '2026-09-18T14:51:36+00:00',
+  difficulty: 8,
+  time: 3
 }
