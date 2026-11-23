@@ -1,4 +1,5 @@
 import {SingleRawUser} from "./user";
+import {Nullable} from "../type/util";
 
 export interface LoginRequest {
   username: string;
@@ -15,7 +16,7 @@ export interface LoginResponse {
 export interface RegisterRequest {
   username: string;
   password: string;
-  displayName?: string;
+  displayName: Nullable<string>;
 }
 
 export interface RegisterResponse extends SingleRawUser {}
