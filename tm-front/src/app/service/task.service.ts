@@ -1,7 +1,7 @@
 import {inject, Injectable} from "@angular/core";
 import {HttpClient} from "@angular/common/http";
 import {SingleRawTask, TaskRawServerResponse} from "../core/model/task";
-import {SERVER_PORT} from "../consts";
+import {API_URL} from "../consts";
 import {Observable} from "rxjs";
 import {TaskStatus} from "../core/enum/model/task-status";
 import {TaskRessourceFormPayload} from "../component/task/task-ressource-form/task-ressource-form.component";
@@ -11,26 +11,26 @@ import {TaskRessourceFormPayload} from "../component/task/task-ressource-form/ta
 })
 export class TaskService {
   private http: HttpClient = inject(HttpClient);
-  public readonly url = `http://localhost:${SERVER_PORT}`
+  public readonly url = `${API_URL}/task`
 
   public getAllTasks(): Observable<TaskRawServerResponse> {
-    return this.http.get<TaskRawServerResponse>(`${this.url}/task`)
+    return this.http.get<TaskRawServerResponse>(this.url)
   }
 
   public getOneTask(id: number): Observable<SingleRawTask> {
-    return this.http.get<SingleRawTask>(`${this.url}/task/${id}`)
+    return this.http.get<SingleRawTask>(`${this.url}/${id}`)
   }
 
   public createTask(task: TaskRessourceFormPayload): Observable<SingleRawTask> {
-    return this.http.post<SingleRawTask>(`${this.url}/task`, task)
+    return this.http.post<SingleRawTask>(this.url, task)
   }
 
   public updateTask(id: number, task: TaskRessourceFormPayload): Observable<SingleRawTask> {
-    return this.http.put<SingleRawTask>(`${this.url}/task/${id}`, task)
+    return this.http.put<SingleRawTask>(`${this.url}/${id}`, task)
   }
 
   public deleteOneTask(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.url}/task/${id}`)
+    return this.http.delete<void>(`${this.url}/${id}`)
   }
 
   /**
