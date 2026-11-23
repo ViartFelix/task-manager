@@ -1,14 +1,15 @@
 import {TaskStatus} from "../enum/model/task-status";
+import {Nullable} from "../type/util";
 
 export interface SingleRawTask {
   id: number
   name: string
-  description?: string
+  description: Nullable<string>
   status: TaskStatus,
-  difficulty?: number,
-  time?: number,
+  difficulty: Nullable<number>,
+  time: Nullable<number>,
   createdAt: string
-  updatedAt?: string
+  updatedAt: Nullable<string>
 }
 
 export type TaskRawServerResponse = SingleRawTask[]

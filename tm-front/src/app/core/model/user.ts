@@ -1,6 +1,8 @@
+import {Nullable} from "../type/util";
+
 // One User.
 export interface SingleRawUser {
   username: string;
-  displayName: string;
+  displayName: Nullable<string>;
   id: number;
 }
