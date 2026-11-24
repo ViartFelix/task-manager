@@ -241,10 +241,6 @@ describe('Auth Service', () => {
         expect(error!.status).toBe(code)
         expect(error!.error.message).toBe(message)
       });
-
-      it('should not authent', () => {
-
-      });
     })
   })
 })
