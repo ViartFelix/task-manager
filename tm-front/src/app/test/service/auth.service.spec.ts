@@ -13,6 +13,7 @@ import {
   RegisterNormalUserResponse
 } from "../mock/http/auth-requests-responses.mocks";
 import {HttpErrorResponse} from "@angular/common/http";
+import {InvalidTokenError} from "../../core/exception/InvalidTokenError";
 
 /**
  * Mocked server response for the "loginAs" method
@@ -347,6 +348,8 @@ describe('Auth Service', () => {
         expect(tokenService.getToken()).toBeUndefined()
 
         expect(service.authUser()).toBeUndefined()
+
+        expect(error).toBeInstanceOf(InvalidTokenError)
       });
     })
   })
