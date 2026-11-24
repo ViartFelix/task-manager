@@ -5,9 +5,13 @@ import {HttpTestingController, TestRequest} from "@angular/common/http/testing";
 import {TestProviders} from "../test-providers";
 import {SingleRawUser} from "../../core/model/user";
 import {API_URL} from "../../consts";
-import {LoginResponse, RegisterRequest, RegisterResponse} from "../../core/model/auth";
+import {LoginRequest, LoginResponse, RegisterRequest, RegisterResponse} from "../../core/model/auth";
 import {NormalAuthUser} from "../mock/model/user.mocks";
-import {RegisterNormalUserRequest, RegisterNormalUserResponse} from "../mock/http/auth-requests-responses.mocks";
+import {
+  LoginNormalUserRequest, LoginNormalUserResponse,
+  RegisterNormalUserRequest,
+  RegisterNormalUserResponse
+} from "../mock/http/auth-requests-responses.mocks";
 import {HttpErrorResponse} from "@angular/common/http";
 
 /**
@@ -20,6 +24,20 @@ const authUser: SingleRawUser = NormalAuthUser
  * Base URL for the API requests.
  */
 const BaseApiUrl: string = `${API_URL}/auth`
+
+type SingleHttpErrorTestCase = {
+  caseName: string,
+  code: number,
+  message: string
+}
+
+const httpErrorsTestsCases: SingleHttpErrorTestCase[] = [
+  { caseName: 'Bad request', code: 400, message: 'Bad Request' },
+  { caseName: 'Not auth', code: 401, message: 'Unauthorized' },
+  { caseName: 'Not found', code: 404, message: 'Not found' },
+  { caseName: 'Conflict error', code: 409, message: 'Conflict' },
+  { caseName: 'Server error', code: 500, message: 'Internal server error' },
+]
 
 describe('Auth Service', () => {
   let service: AuthService;
@@ -150,15 +168,6 @@ describe('Auth Service', () => {
 
         expect(service.authUser()).toBeUndefined()
       });
-
-      it('should update the public read-only signal', () => {
-        loginAs(authUser)
-        expect(service.authUser()).toEqual(authUser)
-
-        service.logout()
-
-        expect(service.authUser()).toBeUndefined()
-      })
     })
 
     describe('register', () => {
@@ -209,7 +218,7 @@ describe('Auth Service', () => {
       it('should pass the form data to the request', () => {
         const body: RegisterRequest = testRequest.request.body
 
-        expect(body).toBe(RegisterNormalUserRequest)
+        expect(body).toEqual(RegisterNormalUserRequest)
       });
 
       it('should return the server data upon success', () => {
@@ -218,12 +227,7 @@ describe('Auth Service', () => {
         expect(error).toBeUndefined()
       });
 
-      it.each([
-        { caseName: 'Conflict error', code: 409, message: 'Conflict' },
-        { caseName: 'Not found', code: 404, message: 'Not found' },
-        { caseName: 'Not auth', code: 401, message: 'Please login.' },
-        { caseName: 'Server error', code: 500, message: 'Internal server error' },
-      ])('should transmit the error to the subscriber when a server error occurs ($code $caseName) ', ({ code, message }) => {
+      it.each(httpErrorsTestsCases)('should transmit the error to the subscriber when a server error occurs ($code $caseName) ', ({ code, message }) => {
         const expectedErrorBody: Record<string, string> = {
           message,
         }
@@ -240,6 +244,109 @@ describe('Auth Service', () => {
         expect(error).not.toBeUndefined()
         expect(error!.status).toBe(code)
         expect(error!.error.message).toBe(message)
+      });
+    })
+
+    describe('login', () => {
+      let testRequest: TestRequest;
+      let response: LoginResponse | undefined;
+      let error: HttpErrorResponse | undefined;
+      let tokenServiceSpy: jest.SpyInstance<void, [string]>
+
+      beforeEach(() => {
+        service
+          .login(LoginNormalUserRequest)
+          .subscribe({
+            next: value => response = value,
+            error: err => error = err
+          })
+
+        testRequest = httpTesting
+          .expectOne({
+            url: `${BaseApiUrl}/login`,
+            method: 'POST'
+          })
+
+        tokenServiceSpy = jest.spyOn(tokenService, 'saveToken')
+      })
+
+      afterEach(() => {
+        response = undefined
+        error = undefined
+      })
+
+      it('should make a request with the correct body', () => {
+        testRequest.flush(LoginNormalUserResponse)
+
+        expect(testRequest.request.body).toEqual(LoginNormalUserRequest)
+      });
+
+      it('should return a login response to the subscriber when the request was successful', () => {
+        testRequest.flush(LoginNormalUserResponse)
+
+        expect(response).toEqual(LoginNormalUserResponse)
+        expect(error).toBeUndefined()
+      });
+
+      it.each(httpErrorsTestsCases)('should transmit the error to the subscriber when a server error occurs ($code $caseName) ', ({ code, message }) => {
+        testRequest.flush(
+          { message },
+          {
+            status: code,
+            statusText: 'Error!'
+          }
+        )
+
+        expect(response).toBeUndefined()
+
+        expect(error).not.toBeUndefined()
+        expect(error!.status).toBe(code)
+        expect(error!.error.message).toBe(message)
+      });
+
+      it.each(httpErrorsTestsCases)('should not store the token nor the user when the request fails ($code $caseName)', ({ code, message }) => {
+        testRequest.flush(
+          { message },
+          {
+            status: code,
+            statusText: 'Error!'
+          }
+        )
+
+        expect(tokenServiceSpy).not.toHaveBeenCalled()
+        expect(tokenService.hasToken()).toBe(false)
+
+        expect(service.authUser()).toBeUndefined()
+      });
+
+      it('should set the matching jwt token to the token service when the request is successful', () => {
+        testRequest.flush(LoginNormalUserResponse)
+
+        expect(tokenServiceSpy).toHaveBeenCalledTimes(1)
+        expect(tokenServiceSpy).toHaveBeenCalledWith(LoginNormalUserResponse.token)
+      });
+
+      it('should set the returned user data to the currently auth user (public) prop', () => {
+        testRequest.flush(LoginNormalUserResponse)
+
+        expect(service.authUser()).toEqual(LoginNormalUserResponse.user)
+      });
+
+      it('should not save the token and not set the auth user when the returned token is empty', () => {
+        const response: LoginResponse = {
+          ...LoginNormalUserResponse,
+          token: ''
+        }
+
+        testRequest.flush(response)
+
+        expect(tokenServiceSpy).toHaveBeenCalledTimes(1)
+        expect(tokenServiceSpy).toHaveBeenCalledWith('')
+
+        expect(tokenService.hasToken()).toBe(false)
+        expect(tokenService.getToken()).toBeUndefined()
+
+        expect(service.authUser()).toBeUndefined()
       });
     })
   })
