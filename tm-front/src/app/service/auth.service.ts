@@ -15,6 +15,7 @@ import {SingleRawUser} from "../core/model/user";
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly tokenService = inject(AuthTokenService)
+  private readonly url: string = `${API_URL}/auth`
 
   /**
    * The currently authenticated user. undefined = not auth.
@@ -28,7 +29,7 @@ export class AuthService {
   public readonly isAuth = computed<boolean>(() => this.tokenService.hasToken() && undefined !== this.internalAuthUser())
 
   /**
-   * Returns a read-only signal of the currently auth user.
+   * Read-only signal of the currently auth user.
    * undefined = Not auth
    */
   public readonly authUser: Signal<SingleRawUser | undefined> = this.internalAuthUser.asReadonly()
@@ -38,7 +39,7 @@ export class AuthService {
    * @param request
    */
   public login(request: LoginRequest): Observable<LoginResponse> {
-    return this.http.post<LoginResponse>(`${API_URL}/auth/login`, request)
+    return this.http.post<LoginResponse>(`${this.url}/login`, request)
       .pipe(
         tap((result: LoginResponse) => {
           this.tokenService.saveToken(result.token)
@@ -52,7 +53,7 @@ export class AuthService {
    * @param request
    */
   public register(request: RegisterRequest): Observable<RegisterResponse> {
-    return this.http.post<RegisterResponse>(`${API_URL}/auth/register`, request)
+    return this.http.post<RegisterResponse>(`${this.url}/register`, request)
   }
 
   /**
