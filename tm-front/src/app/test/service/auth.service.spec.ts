@@ -5,7 +5,7 @@ import {HttpTestingController, TestRequest} from "@angular/common/http/testing";
 import {TestProviders} from "../test-providers";
 import {SingleRawUser} from "../../core/model/user";
 import {API_URL} from "../../consts";
-import {LoginRequest, LoginResponse, RegisterRequest, RegisterResponse} from "../../core/model/auth";
+import {LoginResponse, RegisterRequest, RegisterResponse} from "../../core/model/auth";
 import {NormalAuthUser} from "../mock/model/user.mocks";
 import {
   LoginNormalUserRequest, LoginNormalUserResponse,
