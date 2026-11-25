@@ -18,7 +18,7 @@ export const HttpUnauthorizedInterceptor: HttpInterceptorFn = (req: HttpRequest<
   const router: Router = inject(Router)
 
   return next(req).pipe(
-    catchError((err, caught) => {
+    catchError((err) => {
       if(
         err instanceof HttpErrorResponse &&
         401 === err.status &&
