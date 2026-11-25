@@ -8,8 +8,8 @@ import {API_URL} from "../consts";
  * Will NOT put the token if at least one condition is true:
  * - no token is stored
  * - the request is not directed at the API
- * - the request wants to log in
- * - the request wants to register
+ * - the request wants to log in (`/auth/login`)
+ * - the request wants to register (`/auth/register`)
  * @param req
  * @param next
  */
