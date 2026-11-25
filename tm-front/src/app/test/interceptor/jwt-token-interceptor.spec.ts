@@ -129,7 +129,7 @@ describe('JWT Token Interceptor', () => {
      * @param body
      * @param token
      */
-    function setupRequest(url: string, body: Record<string, unknown> = {}, token: string | undefined = 'header.payload.signature'): Observable<Object> {
+    function setupRequest(url: string, body: Record<string, unknown> = {}, token: string | undefined = 'header.payload.signature'): Observable<unknown> {
       tokenService.saveToken(token)
 
       return httpClient
