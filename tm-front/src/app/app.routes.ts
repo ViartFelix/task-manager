@@ -3,6 +3,7 @@ import {TasksPageComponent} from "./page/tasks-page/tasks-page.component";
 import {TaskDetailPageComponent} from "./page/task-detail-page/task-detail-page.component";
 import {TaskCreatePageComponent} from "./page/task-create-page/task-create-page.component";
 import {TaskUpdatePageComponent} from "./page/task-update-page/task-update-page.component";
+import {LoginPageComponent} from "./page/login-page/login-page.component";
 
 export const routes: Routes = [
   {
@@ -24,6 +25,11 @@ export const routes: Routes = [
     path: 'task/:id/update',
     component: TaskUpdatePageComponent,
     title: 'Update task.'
+  },
+  {
+    path: 'login',
+    component: LoginPageComponent,
+    title: 'Login !'
   },
   { // Test line.
     path: '',
