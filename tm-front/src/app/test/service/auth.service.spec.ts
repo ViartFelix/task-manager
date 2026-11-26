@@ -6,7 +6,12 @@ import {TestProviders} from "../test-providers";
 import {SingleRawUser} from "../../core/model/user";
 import {API_URL} from "../../consts";
 import {LoginResponse, RegisterRequest, RegisterResponse} from "../../core/model/auth";
-import {NormalAuthUser} from "../mock/model/user.mocks";
+import {
+  NoDisplayNameAuthUser,
+  NoDisplayNameAuthUserEntity,
+  NormalAuthUser,
+  NormalAuthUserEntity
+} from "../mock/model/user.mocks";
 import {
   LoginNormalUserRequest, LoginNormalUserResponse,
   RegisterNormalUserRequest,
@@ -327,10 +332,34 @@ describe('Auth Service', () => {
         expect(tokenServiceSpy).toHaveBeenCalledWith(LoginNormalUserResponse.token)
       });
 
-      it('should set the returned user data to the currently auth user (public) prop', () => {
+      it('should set the returned user, mapped to an entity, to the currently auth user (public) prop', () => {
         testRequest.flush(LoginNormalUserResponse)
 
-        expect(service.authUser()).toEqual(LoginNormalUserResponse.user)
+        expect(service.authUser()).toEqual(NormalAuthUserEntity)
+      });
+
+      it('should map a null display name to an absent one in the auth user', () => {
+        const serverResponse: LoginResponse = {
+          ...LoginNormalUserResponse,
+          user: NoDisplayNameAuthUser,
+        }
+
+        testRequest.flush(serverResponse)
+
+        expect(service.authUser()).toEqual(NoDisplayNameAuthUserEntity)
+        expect(service.authUser()!.displayName).toBeUndefined()
+      });
+
+      it('should still forward the raw server response (not mapped) to the subscriber', () => {
+        const serverResponse: LoginResponse = {
+          ...LoginNormalUserResponse,
+          user: NoDisplayNameAuthUser,
+        }
+
+        testRequest.flush(serverResponse)
+
+        expect(response).toEqual(serverResponse)
+        expect(response!.user.displayName).toBeNull()
       });
 
       it('should not save the token and not set the auth user when the returned token is empty', () => {

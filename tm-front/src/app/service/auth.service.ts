@@ -4,7 +4,8 @@ import {Observable, tap} from "rxjs";
 import {LoginRequest, LoginResponse, RegisterRequest, RegisterResponse} from "../core/model/auth";
 import {API_URL} from "../consts";
 import {AuthTokenService} from "./auth-token.service";
-import {SingleRawUser} from "../core/model/user";
+import {User} from "../core/model/user";
+import UserMapper from "../core/mapper/entity/user-mapper";
 
 /**
  * Auth-related service.
@@ -17,11 +18,13 @@ export class AuthService {
   private readonly tokenService = inject(AuthTokenService)
   private readonly url: string = `${API_URL}/auth`
 
+  private readonly mapper: UserMapper = inject(UserMapper)
+
   /**
    * The currently authenticated user. undefined = not auth.
    * For internal-class uses only.
    */
-  private readonly internalAuthUser = signal<SingleRawUser | undefined>(undefined)
+  private readonly internalAuthUser = signal<User | undefined>(undefined)
 
   /**
    * Is the user authenticated ?
@@ -32,7 +35,7 @@ export class AuthService {
    * Read-only signal of the currently auth user.
    * undefined = Not auth
    */
-  public readonly authUser: Signal<SingleRawUser | undefined> = this.internalAuthUser.asReadonly()
+  public readonly authUser: Signal<User | undefined> = this.internalAuthUser.asReadonly()
 
   /**
    * Makes a request to login the user. Upon success, the token will be stored.
@@ -43,7 +46,9 @@ export class AuthService {
       .pipe(
         tap((result: LoginResponse) => {
           this.tokenService.saveToken(result.token)
-          this.internalAuthUser.set(result.user)
+          this.internalAuthUser.set(
+            this.mapper.toUser(result.user)
+          )
         })
       )
   }
