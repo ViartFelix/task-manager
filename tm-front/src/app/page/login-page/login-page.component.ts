@@ -26,7 +26,7 @@ export class LoginPageComponent {
     this.authService.login(sentData).subscribe({
       next: () => {
         console.log("Successfully logged in !")
-        this.router.navigate(['/task'])
+        this.router.navigate(['task'])
       },
       error: (err) => console.error("Unknown error when logging in !", err)
     })
