@@ -5,41 +5,44 @@ import {TaskCreatePageComponent} from "./page/task-create-page/task-create-page.
 import {TaskUpdatePageComponent} from "./page/task-update-page/task-update-page.component";
 import {LoginPageComponent} from "./page/login-page/login-page.component";
 import {RegisterPageComponent} from "./page/register-page/register-page.component";
+import {authenticatedGuard} from "./guard/authenticated.guard";
+import {guestGuard} from "./guard/guest.guard";
+import {AppComponent} from "./app.component";
 
 export const routes: Routes = [
   {
     path: 'task',
-    component: TasksPageComponent,
-    title: 'All tasks',
+    canActivate: [authenticatedGuard],
+    canActivateChild: [authenticatedGuard],
+    children: [
+      { path: '', component: TasksPageComponent, title: 'All tasks' },
+      { path: 'create', component: TaskCreatePageComponent, title: 'Create a new task' },
+      {
+        path: ':id',
+        children: [
+          { path: '', component: TaskDetailPageComponent, title: 'Task details.' },
+          { path: 'update', component: TaskUpdatePageComponent, title: 'Update task.' }
+        ]
+      }
+    ]
   },
-  {
-    path: 'task/create',
-    component: TaskCreatePageComponent,
-    title: 'Create a new task'
-  },
-  {
-    path: 'task/:id',
-    component: TaskDetailPageComponent,
-    title: 'Task details.'
-  },
-  {
-    path: 'task/:id/update',
-    component: TaskUpdatePageComponent,
-    title: 'Update task.'
-  },
+  // ----- auth -----
   {
     path: 'login',
     component: LoginPageComponent,
-    title: 'Login !'
+    title: 'Login !',
+    canActivate: [guestGuard]
   },
   {
     path: 'register',
     component: RegisterPageComponent,
-    title: 'Register !'
+    title: 'Register !',
+    canActivate: [guestGuard]
   },
-  { // Test line.
+  // ----- Test line -----
+  {
     path: '',
-    redirectTo: '/task',
-    pathMatch: 'full'
+    pathMatch: 'full',
+    component: AppComponent,
   }
 ];
