@@ -163,7 +163,7 @@ describe('Http Unauthorized Interceptor', () => {
         testRequest.flush({message: 'Unauthorized'}, {status: 401, statusText: 'Unauthorized'})
 
         expect(navigateSpy).toHaveBeenCalledTimes(1)
-        expect(navigateSpy).toHaveBeenCalledWith(['/login'])
+        expect(navigateSpy).toHaveBeenCalledWith(['login'])
       });
 
       it('should still forward the error to the subscriber', () => {

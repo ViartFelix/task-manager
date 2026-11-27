@@ -31,7 +31,7 @@ export const HttpUnauthorizedInterceptor: HttpInterceptorFn = (req: HttpRequest<
         //TODO : Display a snackbar or equivalent to let the user know what happened and why he needs to log-in again.
 
         authService.logout()
-        router.navigate(['/login'])
+        router.navigate(['login'])
       }
 
       return throwError(() => err)
