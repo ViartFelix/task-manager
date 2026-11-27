@@ -8,6 +8,7 @@ import {
   AUTH_LOGIN_USERNAME_MIN_CHARS
 } from "../../../core/model/auth";
 import {notBlankValidator} from "../../../core/validator/not-blank-validator";
+import {PasswordVisibilityFieldType} from "../../../core/type/forms";
 
 export interface LoginFormFieldOptions {
   username: {
@@ -25,8 +26,6 @@ export interface LoginFormOutputPayload {
   username: string;
   password: string;
 }
-
-type PasswordVisibilityFieldType = 'password' | 'text'
 
 /**
  * A login (username and password) form.

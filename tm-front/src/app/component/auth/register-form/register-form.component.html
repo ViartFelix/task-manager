@@ -1,0 +1,35 @@
+<form [formGroup]="registerForm" (ngSubmit)="onRegisterFormSubmit()">
+  <label>
+    Username
+    <input data-testid="input-username-target" type="text" formControlName="username">
+    <app-input-error-display data-testid="input-username-error-display" [field]="registerForm.controls.username" />
+  </label>
+
+  <div>
+    <label>
+      Password
+      <input data-testid="input-password-target" [type]="passwordFieldType()" formControlName="password">
+      <app-input-error-display data-testid="input-password-error-display" [field]="registerForm.controls.password" />
+    </label>
+
+    <button data-testid="input-password-display-button" type="button" (click)="onSeePasswordClick()">
+      @if( isPasswordSeeable() ) {
+        Hide password
+      } @else {
+        See password
+      }
+    </button>
+  </div>
+
+  <label>
+    Display Name
+    <input data-testid="input-d-name-target" formControlName="displayName">
+    <app-input-error-display data-testid="input-d-name-error-display" [field]="registerForm.controls.displayName" />
+  </label>
+
+  <div>
+    <button type="submit" data-testid="form-submit-button">
+      Register
+    </button>
+  </div>
+</form>

@@ -36,5 +36,4 @@ export const AUTH_REGISTER_USERNAME_MAX_CHARS: number = 255
 export const AUTH_REGISTER_PASSWORD_MIN_CHARS: number = 8
 export const AUTH_REGISTER_PASSWORD_MAX_CHARS: number = 72
 
-export const AUTH_REGISTER_DISPLAY_NAME_MIN_CHARS: number = 0
 export const AUTH_REGISTER_DISPLAY_NAME_MAX_CHARS: number = 255

@@ -62,6 +62,14 @@ describe('AppComponent', () => {
         expect(link.textContent!.toLowerCase()).toContain('login')
       });
 
+      it('should display a register link', () => {
+        const link = getByTestId('register-link')
+
+        expect(link).toBeTruthy()
+        expect(link.getAttribute("href")).toBe('/register')
+        expect(link.textContent!.toLowerCase()).toContain('register')
+      });
+
       it('should not display the tasks link nor the disconnect button', () => {
         expect(getByTestId('tasks-link')).toBeNull()
         expect(getByTestId('disconnect-button')).toBeNull()
@@ -75,8 +83,9 @@ describe('AppComponent', () => {
         fixture.detectChanges()
       })
 
-      it('should not display the login link', () => {
+      it('should not display the login and register links', () => {
         expect(getByTestId('login-link')).toBeNull()
+        expect(getByTestId('register-link')).toBeNull()
       });
 
       it('should display a tasks link that goes to /task with the "tasks" text inside', () => {
