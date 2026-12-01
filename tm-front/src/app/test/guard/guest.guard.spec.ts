@@ -1,25 +1,35 @@
 import { TestBed } from '@angular/core/testing';
-import {ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree} from '@angular/router';
+import {ActivatedRouteSnapshot, Router, RouterStateSnapshot} from '@angular/router';
 
 import { guestGuard } from '../../guard/guest.guard';
 import {AuthService} from "../../service/auth.service";
+import {TestProviders} from "../test-providers";
 
 describe('guestGuard', () => {
   const executeGuard = () =>
     TestBed.runInInjectionContext(() => guestGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot));
 
-  let authServiceMock
+  let authService: AuthService;
+  let serviceSpy: jest.SpyInstance<boolean, []>;
+
+  let router: Router;
+  let routerSpy: jest.SpyInstance
 
   beforeEach(() => {
-    authServiceMock = jest.mock('../../service/auth.service')
-
     TestBed.configureTestingModule({
       providers: [
-        { provide: AuthService, useValue: authServiceMock }
-      ]
-    });
+        ...TestProviders
+      ],
+    })
 
+    authService = TestBed.inject(AuthService)
+    serviceSpy = jest.spyOn(authService, 'isAuth')
 
+    router = TestBed.inject(Router)
+    routerSpy = jest.spyOn(router, 'navigate').mockResolvedValue(true)
+
+    // Silences the guard's warning in the test output.
+    jest.spyOn(console, 'warn').mockImplementation(() => {})
   });
 
   afterEach(() => {
@@ -32,25 +42,32 @@ describe('guestGuard', () => {
 
   describe("user not authenticated", () => {
     beforeEach(() => {
-      authServiceMock.isAuth = jest.fn(() => false)
-      //authServiceSpy.mockReturnValue(false)
+      serviceSpy.mockReturnValue(false)
     })
 
     it('should return true', () => {
       expect(executeGuard()).toBe(true)
     });
+
+    it('should not redirect the user', () => {
+      expect(routerSpy).not.toHaveBeenCalled()
+    });
   })
 
   describe("user is authenticated", () => {
     beforeEach(() => {
-      authServiceSpy.mockReturnValue(true)
+      serviceSpy.mockReturnValue(true)
     })
 
-    it('should return a new Url tree that points to /task', () => {
-      const result = executeGuard()
+    it('should redirect the user to /task', () => {
+      executeGuard()
 
-      expect(result).toBeInstanceOf(UrlTree)
-      expect((result as UrlTree).fragment).toBe('/task')
+      expect(routerSpy).toHaveBeenCalledTimes(1)
+      expect(routerSpy).toHaveBeenCalledWith(['task'])
+    });
+
+    it('should return false', () => {
+      expect(executeGuard()).toBe(false)
     });
   })
 });

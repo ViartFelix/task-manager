@@ -12,7 +12,9 @@ export const authenticatedGuard: CanActivateFn | CanActivateChildFn = () => {
   if( !authService.isAuth() ) {
     console.warn("You cannot access this route, you need to be logged in.")
 
-    return router.createUrlTree(['/login'])
+    router.navigate(['login'])
+
+    return false
   }
 
   return true

@@ -12,7 +12,9 @@ export const guestGuard: CanActivateFn | CanActivateChildFn = () => {
   if( authService.isAuth() ) {
     console.warn("You cannot access this route, you are already logged in.")
 
-    return router.createUrlTree(['/task'])
+    router.navigate(['task'])
+
+    return false
   }
 
   return true
