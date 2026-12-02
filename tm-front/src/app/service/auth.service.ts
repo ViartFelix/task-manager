@@ -68,4 +68,8 @@ export class AuthService {
     this.tokenService.removeToken();
     this.internalAuthUser.set(undefined)
   }
+
+  public restoreUserSession(user: User | undefined) {
+    this.internalAuthUser.set(user)
+  }
 }

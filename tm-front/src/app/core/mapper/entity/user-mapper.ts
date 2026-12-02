@@ -1,5 +1,5 @@
 import {Injectable} from "@angular/core";
-import {SingleRawUser, User} from "../../model/user";
+import {SingleRawUser, User, WhoAmIResponse} from "../../model/user";
 import {nullIfUndefined, undefinedIfNull} from "../../util/type-utils";
 
 @Injectable({
@@ -7,7 +7,7 @@ import {nullIfUndefined, undefinedIfNull} from "../../util/type-utils";
 })
 export default class UserMapper {
 
-  public toUser(user: SingleRawUser): User {
+  public toUser(user: SingleRawUser | WhoAmIResponse): User {
     return {
       ...user,
       displayName: undefinedIfNull(user.displayName)

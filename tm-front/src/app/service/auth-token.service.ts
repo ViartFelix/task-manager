@@ -8,10 +8,6 @@ import {LocalStorageTokenRawEntry} from "../core/type/local-storage";
 })
 export class AuthTokenService {
 
-  constructor() {
-    this.syncLocalStorageTokenValidity()
-  }
-
   // Only this service has direct access to the raw token
   private readonly token = signal<string | undefined>(undefined)
 
@@ -67,10 +63,9 @@ export class AuthTokenService {
 
   /**
    * Updates the "token" property based on the local storage.
-   * **This method should be used only in the constructor.**
    * @private
    */
-  private syncLocalStorageTokenValidity() {
+  public syncLocalStorageTokenValidity(): void {
     const parsedItem: LocalStorageTokenRawEntry | undefined = this.getLocalStorageTokenItem()
 
     if( undefined === parsedItem ) {
@@ -79,16 +74,15 @@ export class AuthTokenService {
     }
 
     const expiresAtTimestamp: number = Date.parse(parsedItem.expiresAt)
-    const now: number = Date.now() * 1000
 
     // expired token
-    if( expiresAtTimestamp < now ) {
+    if( expiresAtTimestamp < Date.now() ) {
       localStorage.removeItem(TOKEN_LOCAL_STORAGE_KEY_NAME)
       this.token.set(undefined)
       return;
     }
 
     // else the token is still valid.
-    this.token.set(parsedItem.token)
+    this.token.set((parsedItem as LocalStorageTokenRawEntry).token)
   }
 }
