@@ -3,7 +3,7 @@ import {AuthTokenService} from "../service/auth-token.service";
 import {UserService} from "../service/user.service";
 import {AuthService} from "../service/auth.service";
 import {User, WhoAmIResponse} from "../core/model/user";
-import {catchError, EMPTY, Observable, of, tap} from "rxjs";
+import {catchError, EMPTY, Observable, tap} from "rxjs";
 import UserMapper from "../core/mapper/entity/user-mapper";
 
 /**
@@ -13,7 +13,7 @@ import UserMapper from "../core/mapper/entity/user-mapper";
  * @param authService
  * @param userMapper
  */
-function initializeApp(
+export function initializeSessionRestore(
   authTokenService: AuthTokenService,
   userService: UserService,
   authService: AuthService,
@@ -35,7 +35,7 @@ function initializeApp(
         }),
         catchError((err) => {
           console.error("Error when restoring the session", err)
-          console.info("Forcing a logout...")
+          console.log("Forcing a logout...")
 
           authService.logout()
 
@@ -44,7 +44,7 @@ function initializeApp(
       )
   }
 
-  return () => of()
+  return () => EMPTY
 }
 
 /**
@@ -53,7 +53,7 @@ function initializeApp(
 export function provideAppSessionRestoreInitializer(): Provider | EnvironmentProviders {
   return {
     provide: APP_INITIALIZER,
-    useFactory: initializeApp,
+    useFactory: initializeSessionRestore,
     deps: [
       AuthTokenService,
       UserService,
