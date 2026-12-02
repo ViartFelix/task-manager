@@ -5,7 +5,7 @@ import { routes } from './app.routes';
 import {provideHttpClient, withInterceptors} from "@angular/common/http";
 import {JwtTokenInterceptor} from "./interceptor/jwt-token-interceptor";
 import {HttpUnauthorizedInterceptor} from "./interceptor/http-unauthorized-interceptor";
-import {provideAppSessionInitializer} from "./initializer/app.initializer";
+import {provideAppSessionRestoreInitializer} from "./initializer/session-restore.initializer";
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -16,6 +16,6 @@ export const appConfig: ApplicationConfig = {
         HttpUnauthorizedInterceptor
       ])
     ),
-    provideAppSessionInitializer()
+    provideAppSessionRestoreInitializer()
   ]
 };

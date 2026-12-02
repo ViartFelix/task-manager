@@ -50,7 +50,7 @@ function initializeApp(
 /**
  * Provides a custom app initializer that restores the session of the previously authenticated user.
  */
-export function provideAppSessionInitializer(): Provider | EnvironmentProviders {
+export function provideAppSessionRestoreInitializer(): Provider | EnvironmentProviders {
   return {
     provide: APP_INITIALIZER,
     useFactory: initializeApp,
