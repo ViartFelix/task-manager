@@ -24,6 +24,8 @@ describe("Session Restore App Initializer", () => {
   let logoutSpy: SpyInstance<AuthService["logout"]>
   let hasTokenSpy: SpyInstance<AuthTokenService['hasToken']>
 
+  let syncLocalStorageSpy: SpyInstance<AuthTokenService["syncLocalStorageTokenValidity"]>
+
   // -----
 
   function executeInitializer(): Observable<unknown> {
@@ -44,7 +46,7 @@ describe("Session Restore App Initializer", () => {
     authService = TestBed.inject(AuthService)
     userMapper = TestBed.inject(UserMapper)
 
-    jest
+    syncLocalStorageSpy = jest
       .spyOn(authTokenService, "syncLocalStorageTokenValidity")
       .mockImplementation((): void => {})
 
@@ -65,6 +67,12 @@ describe("Session Restore App Initializer", () => {
   describe("no token", () => {
     beforeEach(() => {
       hasTokenSpy.mockReturnValue(false)
+    })
+
+    it('should call the "syncLocalStorageTokenValidity" method', () => {
+      executeInitializer().subscribe()
+
+      expect(syncLocalStorageSpy).toHaveBeenCalledTimes(1)
     })
 
     it('should not call the whoAmI, toUser and restoreUser methods of the services', () => {
@@ -90,6 +98,12 @@ describe("Session Restore App Initializer", () => {
   describe("has token", () => {
     beforeEach(() => {
       hasTokenSpy.mockReturnValue(true)
+    })
+
+    it('should call the "syncLocalStorageTokenValidity" method', () => {
+      executeInitializer().subscribe()
+
+      expect(syncLocalStorageSpy).toHaveBeenCalledTimes(1)
     })
 
     describe('when "whoAmI" method call succeeds', () => {
