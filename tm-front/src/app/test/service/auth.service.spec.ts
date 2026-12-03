@@ -3,7 +3,7 @@ import {TestBed} from "@angular/core/testing";
 import {AuthTokenService} from "../../service/auth-token.service";
 import {HttpTestingController, TestRequest} from "@angular/common/http/testing";
 import {TestProviders} from "../test-providers";
-import {SingleRawUser, User} from "../../core/model/user";
+import {SingleRawUser} from "../../core/model/user";
 import {API_URL} from "../../consts";
 import {LoginResponse, RegisterRequest, RegisterResponse} from "../../core/model/auth";
 import {
