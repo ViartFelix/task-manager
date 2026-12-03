@@ -31,7 +31,7 @@ jobs:
         run: npm ci
 
       - name: Set up tests
-        run: mv ./src/app/consts.test.ts ./src/app/consts.ts
+        run: bash ./ci/setup-tests-front.sh
 
       - name: Lint via ESLint
         run: npm run lint

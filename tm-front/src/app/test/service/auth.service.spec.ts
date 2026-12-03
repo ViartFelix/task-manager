@@ -4,7 +4,6 @@ import {AuthTokenService} from "../../service/auth-token.service";
 import {HttpTestingController, TestRequest} from "@angular/common/http/testing";
 import {TestProviders} from "../test-providers";
 import {SingleRawUser} from "../../core/model/user";
-import {API_URL} from "../../consts";
 import {LoginResponse, RegisterRequest, RegisterResponse} from "../../core/model/auth";
 import {
   NoDisplayNameAuthUser,
@@ -19,6 +18,7 @@ import {
 } from "../mock/http/auth-requests-responses.mocks";
 import {HttpErrorResponse} from "@angular/common/http";
 import {InvalidTokenError} from "../../core/exception/InvalidTokenError";
+import {environment} from "../../../environments/environment";
 
 /**
  * Mocked server response for the "loginAs" method
@@ -29,7 +29,7 @@ const authUser: SingleRawUser = NormalAuthUser
 /**
  * Base URL for the API requests.
  */
-const BaseApiUrl: string = `${API_URL}/auth`
+const BaseApiUrl: string = `${environment.api.url}/auth`
 
 type SingleHttpErrorTestCase = {
   caseName: string,

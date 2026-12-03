@@ -11,7 +11,7 @@ import {
 import {HttpUnauthorizedInterceptor} from "../../interceptor/http-unauthorized-interceptor";
 import {AuthService} from "../../service/auth.service";
 import {provideRouter, Router} from "@angular/router";
-import {API_URL} from "../../consts";
+import {environment} from "../../../environments/environment";
 import {AuthTokenService} from "../../service/auth-token.service";
 import {throwError} from "rxjs";
 
@@ -22,6 +22,8 @@ type ReceivedValues = {
   response?: unknown,
   error?: unknown,
 }
+
+const apiUrl: string = environment.api.url
 
 /**
  * @see HttpUnauthorizedInterceptor
@@ -90,11 +92,11 @@ describe('Http Unauthorized Interceptor', () => {
         comment: 'I love my cut Samoyed'
       }
 
-      httpClient.put(`${API_URL}/user/815`, expectedBody).subscribe()
+      httpClient.put(`${apiUrl}/user/815`, expectedBody).subscribe()
 
       const testRequest: TestRequest = httpTesting.expectOne({
         method: 'PUT',
-        url: `${API_URL}/user/815`
+        url: `${apiUrl}/user/815`
       })
 
       expect(testRequest.request.body).toEqual(expectedBody)
@@ -103,7 +105,7 @@ describe('Http Unauthorized Interceptor', () => {
     });
 
     it('should not edit the headers of the request', () => {
-      httpClient.patch(`${API_URL}/user/me`, {}, {
+      httpClient.patch(`${apiUrl}/user/me`, {}, {
         headers: {
           'Cache-Control': 'no-cache',
           'Accept-Language': 'fr-FR,fr;q=0.9,en;q=0.8',
@@ -111,7 +113,7 @@ describe('Http Unauthorized Interceptor', () => {
         }
       }).subscribe()
 
-      const testRequest: TestRequest = httpTesting.expectOne(`${API_URL}/user/me`)
+      const testRequest: TestRequest = httpTesting.expectOne(`${apiUrl}/user/me`)
 
       const expectedKeys: string[] = [
         'Cache-Control',
@@ -148,7 +150,7 @@ describe('Http Unauthorized Interceptor', () => {
 
     describe('when the API responds with a 401', () => {
       it('should log out the user', () => {
-        const {testRequest} = sendGet(`${API_URL}/task/15`)
+        const {testRequest} = sendGet(`${apiUrl}/task/15`)
 
         testRequest.flush({message: 'Unauthorized'}, {status: 401, statusText: 'Unauthorized'})
 
@@ -158,7 +160,7 @@ describe('Http Unauthorized Interceptor', () => {
       });
 
       it('should redirect to the login page', () => {
-        const {testRequest} = sendGet(`${API_URL}/task/15`)
+        const {testRequest} = sendGet(`${apiUrl}/task/15`)
 
         testRequest.flush({message: 'Unauthorized'}, {status: 401, statusText: 'Unauthorized'})
 
@@ -167,7 +169,7 @@ describe('Http Unauthorized Interceptor', () => {
       });
 
       it('should still forward the error to the subscriber', () => {
-        const {testRequest, received} = sendGet(`${API_URL}/task/15`)
+        const {testRequest, received} = sendGet(`${apiUrl}/task/15`)
 
         testRequest.flush({message: 'Unauthorized'}, {status: 401, statusText: 'Unauthorized'})
 
@@ -190,7 +192,7 @@ describe('Http Unauthorized Interceptor', () => {
 
       it('should not do anything when the request is successful, and forward the response untouched', () => {
         const expectedResponse: Record<string, unknown> = {id: 15, title: 'Walk the dog'}
-        const {testRequest, received} = sendGet(`${API_URL}/task/15`)
+        const {testRequest, received} = sendGet(`${apiUrl}/task/15`)
 
         testRequest.flush(expectedResponse)
 
@@ -206,7 +208,7 @@ describe('Http Unauthorized Interceptor', () => {
         {code: 409, message: 'Conflict'},
         {code: 500, message: 'Internal Server Error'},
       ])('should not do anything on a $code error, and forward the error', ({code, message}) => {
-        const {testRequest, received} = sendGet(`${API_URL}/task/15`)
+        const {testRequest, received} = sendGet(`${apiUrl}/task/15`)
 
         testRequest.flush({message}, {status: code, statusText: message})
 
@@ -216,7 +218,7 @@ describe('Http Unauthorized Interceptor', () => {
       });
 
       it('should not do anything on a network error (status 0), and forward the error', () => {
-        const {testRequest, received} = sendGet(`${API_URL}/task/15`)
+        const {testRequest, received} = sendGet(`${apiUrl}/task/15`)
 
         // Simulates a request that never reached the server (server down, CORS, no connection...).
         testRequest.error(new ProgressEvent('error'))
@@ -227,7 +229,7 @@ describe('Http Unauthorized Interceptor', () => {
       });
 
       it('should not do anything when the 401 comes from the login request (wrong credentials)', () => {
-        const {testRequest, received} = sendGet(`${API_URL}/auth/login`)
+        const {testRequest, received} = sendGet(`${apiUrl}/auth/login`)
 
         testRequest.flush({message: 'Bad credentials'}, {status: 401, statusText: 'Unauthorized'})
 
@@ -248,7 +250,7 @@ describe('Http Unauthorized Interceptor', () => {
         // HttpClient always produces HttpErrorResponse: to test another kind of error,
         // the interceptor is called directly, with a fake "next" that throws.
         const error: Error = new Error('Something unexpected happened')
-        const request: HttpRequest<unknown> = new HttpRequest('GET', `${API_URL}/task/15`)
+        const request: HttpRequest<unknown> = new HttpRequest('GET', `${apiUrl}/task/15`)
         let receivedError: unknown = undefined
 
         // inject() inside the interceptor requires an injection context.

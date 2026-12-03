@@ -1,7 +1,7 @@
 import {inject, Injectable} from "@angular/core";
 import {HttpClient} from "@angular/common/http";
 import {SingleRawTask, TaskRawServerResponse} from "../core/model/task";
-import {API_URL} from "../consts";
+import {environment} from "../../environments/environment";
 import {Observable} from "rxjs";
 import {TaskStatus} from "../core/enum/model/task-status";
 import {TaskRessourceFormPayload} from "../component/task/task-ressource-form/task-ressource-form.component";
@@ -11,7 +11,7 @@ import {TaskRessourceFormPayload} from "../component/task/task-ressource-form/ta
 })
 export class TaskService {
   private http: HttpClient = inject(HttpClient);
-  public readonly url = `${API_URL}/task`
+  public readonly url = `${environment.api.url}/task`
 
   public getAllTasks(): Observable<TaskRawServerResponse> {
     return this.http.get<TaskRawServerResponse>(this.url)
