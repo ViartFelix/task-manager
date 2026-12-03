@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - main
+      # TODO: comment and remove the test line to test if the script is working or not.
+      #- feature/*
   pull_request:
     branches:
       - main
@@ -31,7 +33,7 @@ jobs:
         run: npm ci
 
       - name: Set up tests
-        run: mv ./src/app/consts.test.ts ./src/app/consts.ts
+        run: bash ./ci/setup-tests-front.sh
 
       - name: Lint via ESLint
         run: npm run lint
