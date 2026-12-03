@@ -4,15 +4,13 @@ on:
   push:
     branches:
       - main
-      # TODO: remove this test line
-      - feature/*
   pull_request:
     branches:
       - main
 
 jobs:
   main-ci:
-    name: Lint + Tests + Build
+    name: Lint + Tests + Build + Mutation
     runs-on: ubuntu-latest
     defaults:
       run:
