@@ -11,7 +11,7 @@ import {
 import {
   MockedTaskRessourceFormComponent,
   TASK_SERVICE_UPDATED_DATA,
-  TASK_UPDATE_ROUTE_ID, UPDATE_TASK_FORM_SUBMITTED_DATA, UPDATE_TASK_INITIAL_DATA
+  TASK_UPDATE_ROUTE_ID, UPDATE_TASK_FORM_SUBMITTED_DATA, UPDATE_TASK_INITIAL_DATA, UPDATE_TASK_INITIAL_ENTITY
 } from "./task-update-page.component.mocks";
 import {RouterHelper} from "../../test/helper/router-helper";
 import {NEVER, Observable, of, Subject, throwError} from "rxjs";
@@ -85,7 +85,7 @@ describe('TaskUpdatePageComponent', () => {
         fixture.detectChanges()
 
         expect(component.task()).not.toBeUndefined()
-        expect(component.task()).toEqual(UPDATE_TASK_INITIAL_DATA)
+        expect(component.task()).toEqual(UPDATE_TASK_INITIAL_ENTITY)
       });
     })
 
@@ -189,7 +189,7 @@ describe('TaskUpdatePageComponent', () => {
       it('should pass to the form the correct task data', () => {
         fixture.detectChanges()
 
-        expect(getMockedTaskForm()!.initial()).toEqual(UPDATE_TASK_INITIAL_DATA)
+        expect(getMockedTaskForm()!.initial()).toEqual(UPDATE_TASK_INITIAL_ENTITY)
       })
     })
   })

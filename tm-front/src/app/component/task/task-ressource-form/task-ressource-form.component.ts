@@ -99,7 +99,7 @@ export class TaskRessourceFormComponent implements OnInit {
     const initial = this.initial()
     this.taskForm.patchValue({
       ...initial,
-      // empty string here because in the tests description can be undefined
+      // empty string here because in the tests description can be null
       // which is not acceptable as a type and to resolve a faulty test.
       description: initial.description ?? '',
 

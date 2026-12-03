@@ -1,3 +1,18 @@
 <main>
+  <nav data-testid="app-main-nav">
+    @if(authService.isAuth()) {
+      <a data-testid="tasks-link" routerLink="/task">Tasks</a>
+
+      <button data-testid="disconnect-button" type="button" (click)="onDisconnectButtonClick()">
+        Disconnect
+      </button>
+    } @else {
+      <a data-testid="login-link" routerLink="/login">Login</a>
+      <a data-testid="register-link" routerLink="/register">Register</a>
+    }
+  </nav>
+
+  <hr />
+
   <router-outlet />
 </main>

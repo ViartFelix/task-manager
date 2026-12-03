@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
@@ -22,8 +23,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * Web layer sanity check: only the MVC layer is started (no DB), with a dummy controller.
+ * The security filters are disabled: security is not what is checked here (see SecurityConfigTests).
  */
 @WebMvcTest(controllers = WebMvcSanityTest.DummyController.class)
+@AutoConfigureMockMvc(addFilters = false)
 @Import(WebMvcSanityTest.DummyController.class)
 @ActiveProfiles("test")
 class WebMvcSanityTest {

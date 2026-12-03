@@ -10,6 +10,8 @@ export const TASK_DETAIL_NORMAL_TASK: SingleRawTask = {
   name: 'Pet the dog',
   description: 'The bernese mountain dog',
   status: TaskStatus.IN_PROGRESS,
+  difficulty: null,
+  time: null,
   createdAt: '2026-08-19T19:55:18+00:00',
   updatedAt: '2026-09-02T09:16:38+00:00'
 }

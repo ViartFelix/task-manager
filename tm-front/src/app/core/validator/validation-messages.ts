@@ -1,4 +1,5 @@
 import {ValidationErrors} from "@angular/forms";
+import {ValidationErrorKey} from "../type/validation-error-key";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type ValidationMessageFn = (error: any) => string
@@ -7,7 +8,7 @@ type ValidationMessageFn = (error: any) => string
  * Human-readable message for each validation error key.
  * The function receives the error payload set by the validator.
  */
-const validationMessages: Record<string, ValidationMessageFn> = {
+const validationMessages: Record<ValidationErrorKey, ValidationMessageFn> = {
   required: () => 'This field is required.',
   minlength: (error) => `This field must contain at least ${error.requiredLength} characters.`,
   maxlength: (error) => `This field must contain at most ${error.requiredLength} characters.`,
@@ -16,6 +17,7 @@ const validationMessages: Record<string, ValidationMessageFn> = {
   email: () => 'This is not a valid email address.',
   pattern: () => 'This value has an invalid format.',
   enumValidator: () => 'This is not a valid choice.',
+  notBlankValidator: () => 'This field must not be empty.'
 }
 
 /**
@@ -23,7 +25,7 @@ const validationMessages: Record<string, ValidationMessageFn> = {
  */
 export function getValidationMessages(errors: ValidationErrors): string[] {
   return Object.entries(errors).map(([key, error]) => {
-    const messageFn = validationMessages[key]
+    const messageFn = validationMessages[(key as ValidationErrorKey)]
 
     return undefined !== messageFn
       ? messageFn(error)

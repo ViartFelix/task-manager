@@ -17,6 +17,7 @@ export type AngularValidationErrorKey =
  */
 export type CustomValidationErrorKey =
   | 'enumValidator'
+  | 'notBlankValidator'
 
 /**
  * Any error key a form control of the project can have.

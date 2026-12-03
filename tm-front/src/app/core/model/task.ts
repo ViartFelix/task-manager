@@ -1,6 +1,8 @@
 import {TaskStatus} from "../enum/model/task-status";
+import {Nullable} from "../type/util";
 
-export interface SingleRawTask {
+/** Task entity */
+export interface Task {
   id: number
   name: string
   description?: string
@@ -9,6 +11,17 @@ export interface SingleRawTask {
   time?: number,
   createdAt: string
   updatedAt?: string
+}
+
+/** What properties from the Task interface is nullable / undefined ? */
+type NullableTaskKeys = 'description' | 'difficulty' | 'time' | 'updatedAt'
+
+/** Server response for a Task */
+export interface SingleRawTask extends Omit<Task, NullableTaskKeys> {
+  description: Nullable<string>
+  difficulty: Nullable<number>,
+  time: Nullable<number>,
+  updatedAt: Nullable<string>
 }
 
 export type TaskRawServerResponse = SingleRawTask[]

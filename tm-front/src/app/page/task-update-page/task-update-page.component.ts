@@ -1,11 +1,12 @@
 import {Component, inject, signal, OnInit} from '@angular/core';
 import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {TaskService} from "../../service/task.service";
-import {SingleRawTask} from "../../core/model/task";
+import {SingleRawTask, Task} from "../../core/model/task";
 import {
   TaskRessourceFormComponent,
   TaskRessourceFormPayload
 } from "../../component/task/task-ressource-form/task-ressource-form.component";
+import TaskMapper from "../../core/mapper/entity/task-mapper";
 
 @Component({
   selector: 'app-task-update-page',
@@ -22,13 +23,17 @@ export class TaskUpdatePageComponent implements OnInit {
   public readonly id: number = Number(this.route.snapshot.paramMap.get('id'))
 
   private taskService: TaskService = inject(TaskService);
-  public task = signal<SingleRawTask | undefined>(undefined)
+  public task = signal<Task | undefined>(undefined)
+
+  private readonly mapper: TaskMapper = inject(TaskMapper)
 
   private router = inject(Router)
 
   public ngOnInit() {
     this.taskService.getOneTask(this.id).subscribe({
-      next: (item) => this.task.set(item),
+      next: (item: SingleRawTask) => this.task.set(
+        this.mapper.toTask(item)
+      ),
     })
   }
 

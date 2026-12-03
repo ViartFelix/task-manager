@@ -4,7 +4,7 @@ import {
   TaskRessourceFormPayload
 } from "../../component/task/task-ressource-form/task-ressource-form.component";
 import {TaskStatus} from "../../core/enum/model/task-status";
-import {SingleRawTask} from "../../core/model/task";
+import {SingleRawTask, Task} from "../../core/model/task";
 
 /** What the "id" route param will return for the task update page tests */
 export const TASK_UPDATE_ROUTE_ID: number = 999
@@ -31,6 +31,25 @@ export const UPDATE_TASK_INITIAL_DATA: SingleRawTask = {
   description: 'the cute golden retriever',
   status: TaskStatus.IN_PROGRESS,
   createdAt: '2026-01-08T18:54:18+00:00',
+  difficulty: 8,
+  time: 3,
+  updatedAt: null,
+}
+
+/**
+ * UPDATE_TASK_INITIAL_DATA once mapped to an entity: what the page stores and passes to the form.
+ * Written by hand (not computed with the mapper) so the tests really check the mapping.
+ * "updatedAt" is null in the server response, so it is absent here.
+ * @see UPDATE_TASK_INITIAL_DATA
+ */
+export const UPDATE_TASK_INITIAL_ENTITY: Task = {
+  id: TASK_UPDATE_ROUTE_ID,
+  name: 'pet the dog',
+  description: 'the cute golden retriever',
+  status: TaskStatus.IN_PROGRESS,
+  createdAt: '2026-01-08T18:54:18+00:00',
+  difficulty: 8,
+  time: 3,
 }
 
 /**
@@ -51,5 +70,7 @@ export const TASK_SERVICE_UPDATED_DATA: SingleRawTask = {
   description: 'the cute calico cat',
   status: TaskStatus.IN_PROGRESS,
   createdAt: '2026-01-08T18:54:18+00:00',
-  updatedAt: '2026-09-18T14:51:36+00:00'
+  updatedAt: '2026-09-18T14:51:36+00:00',
+  difficulty: 8,
+  time: 3
 }

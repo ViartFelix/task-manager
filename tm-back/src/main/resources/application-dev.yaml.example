@@ -23,3 +23,21 @@ app:
   cors:
     allowed-origins:
       - http://localhost:4200
+
+  jwt:
+    # At least 32 chars
+    secret:
+
+    # In seconds
+    expiry:
+
+  seeder:
+    user:
+      # Password used in the Database seeder
+      password: "password"
+      # How much users will be created. 0 means no users will be created. Cannot be negative.
+      count: 5
+
+    task:
+      # How much tasks will be created. 0 means no tasks will be created. Cannot be negative.
+      count: 10
