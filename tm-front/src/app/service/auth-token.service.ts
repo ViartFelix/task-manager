@@ -47,7 +47,6 @@ export class AuthTokenService {
   }
 
   public getToken(): string | undefined {
-
     return this.token()
   }
 
@@ -66,7 +65,14 @@ export class AuthTokenService {
    * @private
    */
   public syncLocalStorageTokenValidity(): void {
-    const parsedItem: LocalStorageTokenRawEntry | undefined = this.getLocalStorageTokenItem()
+    let parsedItem: LocalStorageTokenRawEntry | undefined
+
+    try {
+      parsedItem = this.getLocalStorageTokenItem()
+    } catch (e: unknown) {
+      this.removeToken()
+      return;
+    }
 
     if( undefined === parsedItem ) {
       this.token.set(undefined)
@@ -77,8 +83,7 @@ export class AuthTokenService {
 
     // expired token
     if( expiresAtTimestamp < Date.now() ) {
-      localStorage.removeItem(TOKEN_LOCAL_STORAGE_KEY_NAME)
-      this.token.set(undefined)
+      this.removeToken()
       return;
     }
 
