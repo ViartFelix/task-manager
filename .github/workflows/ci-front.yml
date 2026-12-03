@@ -5,7 +5,7 @@ on:
     branches:
       - main
       # TODO: comment and remove the test line to test if the script is working or not.
-      #- feature/*
+      - feature/*
   pull_request:
     branches:
       - main
