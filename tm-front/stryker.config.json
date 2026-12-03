@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "mutate": [
+    "src/app/**/*.ts",
+    "!src/app/**/*.spec.ts",
+    "!src/app/test/**",
+    "!src/app/**/*.mocks.ts"
+  ],
+  "testRunner": "jest",
+  "jest": {
+    "projectType": "custom",
+    "configFile": "jest.config.js",
+    "enableFindRelatedTests": true,
+    "config": {
+      "testEnvironment": "jsdom"
+    }
+  },
+  "tempDirName": "stryker-tmp",
+  "ignorers": ["angular"],
+  "reporters": ["progress", "clear-text", "html"]
+}
