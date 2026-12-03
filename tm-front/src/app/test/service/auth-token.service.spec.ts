@@ -1,9 +1,12 @@
 import {AuthTokenService} from "../../service/auth-token.service";
 import {TestBed} from "@angular/core/testing";
 import {InvalidTokenError} from "../../core/exception/InvalidTokenError";
-import {TOKEN_LOCAL_STORAGE_EXPIRATION, TOKEN_LOCAL_STORAGE_KEY_NAME} from "../../consts";
 import {LocalStorageTokenRawEntry} from "../../core/type/local-storage";
 import {cloneDate} from "../helper/date-helpers";
+import {EnvAuthTokenShape} from "../../core/env/env-shape";
+import {environment} from "../../../environments/environment";
+
+const tokenConfig: EnvAuthTokenShape = environment.auth.token
 
 /** Mocked system date */
 const NOW: Date = new Date(2025, 2, 18, 14, 57, 31)
@@ -83,7 +86,7 @@ describe('Auth Token Service', () => {
       describe("localStorage", () => {
         it('should save a valid stringified json', () => {
           service.saveToken("header.payload.signature")
-          const item = localStorage.getItem(TOKEN_LOCAL_STORAGE_KEY_NAME)
+          const item = localStorage.getItem(tokenConfig.local_storage.key_name)
 
           expect(item).not.toBeNull()
           expect(JSON.parse(item!)).toBeInstanceOf(Object)
@@ -91,11 +94,11 @@ describe('Auth Token Service', () => {
 
         it('should save the token alongside the expiration date', () => {
           const expectedExpiresAt: Date = cloneDate(NOW)
-          expectedExpiresAt.setHours(NOW.getHours() + TOKEN_LOCAL_STORAGE_EXPIRATION)
+          expectedExpiresAt.setHours(NOW.getHours() + tokenConfig.local_storage.expiration)
 
           service.saveToken("header.payload.signature")
 
-          const item: string = localStorage.getItem(TOKEN_LOCAL_STORAGE_KEY_NAME)!
+          const item: string = localStorage.getItem(tokenConfig.local_storage.key_name)!
           const decoded: LocalStorageTokenRawEntry = JSON.parse(item)
 
           expect(decoded.token).toBe('header.payload.signature')
@@ -120,16 +123,16 @@ describe('Auth Token Service', () => {
 
         service.removeToken()
 
-        expect(localStorage.getItem(TOKEN_LOCAL_STORAGE_KEY_NAME)).toBeNull()
+        expect(localStorage.getItem(tokenConfig.local_storage.key_name)).toBeNull()
       });
 
       it('should not throw any error when there are no tokens in the localStorage', () => {
         service.saveToken('header.payload.signature')
-        localStorage.removeItem(TOKEN_LOCAL_STORAGE_KEY_NAME)
+        localStorage.removeItem(tokenConfig.local_storage.key_name)
 
         service.removeToken()
 
-        expect(localStorage.getItem(TOKEN_LOCAL_STORAGE_KEY_NAME)).toBeNull()
+        expect(localStorage.getItem(tokenConfig.local_storage.key_name)).toBeNull()
       });
     })
 
@@ -158,7 +161,7 @@ describe('Auth Token Service', () => {
     describe("syncLocalStorageTokenValidity", () => {
       describe("no token in the localStorage", () => {
         it('should set the token property to undefined if no tokens are present in the localStorage', () => {
-          localStorage.removeItem(TOKEN_LOCAL_STORAGE_KEY_NAME)
+          localStorage.removeItem(tokenConfig.local_storage.key_name)
 
           service.syncLocalStorageTokenValidity()
 
@@ -169,7 +172,7 @@ describe('Auth Token Service', () => {
       // When JSON.parse fails, for example
       describe('error when parsing the localStorage json', () => {
         beforeEach(() => {
-          localStorage.setItem(TOKEN_LOCAL_STORAGE_KEY_NAME, '{"token": ')
+          localStorage.setItem(tokenConfig.local_storage.key_name, '{"token": ')
         })
 
         it('should set to undefined the token', () => {
@@ -181,7 +184,7 @@ describe('Auth Token Service', () => {
         it('should remove the faulty localStorage entry', () => {
           service.syncLocalStorageTokenValidity()
 
-          expect(localStorage.getItem(TOKEN_LOCAL_STORAGE_KEY_NAME)).toBeNull()
+          expect(localStorage.getItem(tokenConfig.local_storage.key_name)).toBeNull()
         });
       })
 
@@ -192,7 +195,7 @@ describe('Auth Token Service', () => {
         }
 
         beforeEach(() => {
-          localStorage.setItem(TOKEN_LOCAL_STORAGE_KEY_NAME, JSON.stringify(storedLocalStorageItem))
+          localStorage.setItem(tokenConfig.local_storage.key_name, JSON.stringify(storedLocalStorageItem))
         })
 
         it('should remove the token from the service', () => {
@@ -202,11 +205,11 @@ describe('Auth Token Service', () => {
         });
 
         it('should remove the localStorage entry', () => {
-          expect(localStorage.getItem(TOKEN_LOCAL_STORAGE_KEY_NAME)).toBeTruthy()
+          expect(localStorage.getItem(tokenConfig.local_storage.key_name)).toBeTruthy()
 
           service.syncLocalStorageTokenValidity()
 
-          expect(localStorage.getItem(TOKEN_LOCAL_STORAGE_KEY_NAME)).toBeNull()
+          expect(localStorage.getItem(tokenConfig.local_storage.key_name)).toBeNull()
         });
       })
 
@@ -222,7 +225,7 @@ describe('Auth Token Service', () => {
         }
 
         beforeEach(() => {
-          localStorage.setItem(TOKEN_LOCAL_STORAGE_KEY_NAME, JSON.stringify(storedLocalStorageItem))
+          localStorage.setItem(tokenConfig.local_storage.key_name, JSON.stringify(storedLocalStorageItem))
         })
 
         it('should set the token to what is in the localStorage', () => {
@@ -234,7 +237,7 @@ describe('Auth Token Service', () => {
         it('should not remove the localStorage entry', () => {
           service.syncLocalStorageTokenValidity()
 
-          expect(localStorage.getItem(TOKEN_LOCAL_STORAGE_KEY_NAME)).toBeTruthy()
+          expect(localStorage.getItem(tokenConfig.local_storage.key_name)).toBeTruthy()
         });
       })
     })

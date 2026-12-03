@@ -1,7 +1,7 @@
 import {HttpHandlerFn, HttpInterceptorFn, HttpRequest} from "@angular/common/http";
 import {AuthTokenService} from "../service/auth-token.service";
 import {inject} from "@angular/core";
-import {API_URL} from "../consts";
+import {environment} from "../../environments/environment";
 
 /**
  * Handles putting the JWT token inside the Authorization header.
@@ -14,13 +14,14 @@ import {API_URL} from "../consts";
  * @param next
  */
 export const JwtTokenInterceptor: HttpInterceptorFn = (req: HttpRequest<unknown>, next: HttpHandlerFn) => {
+  const baseApiUrl: string = environment.api.url
   const tokenService: AuthTokenService = inject(AuthTokenService)
 
   if(
     !tokenService.hasToken() ||
-    !req.url.startsWith(API_URL) ||
-    `${API_URL}/auth/login` === req.url ||
-    `${API_URL}/auth/register` === req.url
+    !req.url.startsWith(baseApiUrl) ||
+    `${baseApiUrl}/auth/login` === req.url ||
+    `${baseApiUrl}/auth/register` === req.url
   ) {
     return next(req)
   }

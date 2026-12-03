@@ -2,7 +2,7 @@ import {computed, inject, Injectable, Signal, signal} from "@angular/core";
 import {HttpClient} from "@angular/common/http";
 import {Observable, tap} from "rxjs";
 import {LoginRequest, LoginResponse, RegisterRequest, RegisterResponse} from "../core/model/auth";
-import {API_URL} from "../consts";
+import {environment} from "../../environments/environment";
 import {AuthTokenService} from "./auth-token.service";
 import {User} from "../core/model/user";
 import UserMapper from "../core/mapper/entity/user-mapper";
@@ -16,7 +16,7 @@ import UserMapper from "../core/mapper/entity/user-mapper";
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly tokenService = inject(AuthTokenService)
-  private readonly url: string = `${API_URL}/auth`
+  private readonly url: string = `${environment.api.url}/auth`
 
   private readonly mapper: UserMapper = inject(UserMapper)
 

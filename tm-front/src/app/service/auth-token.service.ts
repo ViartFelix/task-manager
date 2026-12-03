@@ -1,12 +1,16 @@
 import {computed, Injectable, signal} from "@angular/core";
 import {InvalidTokenError} from "../core/exception/InvalidTokenError";
-import {TOKEN_LOCAL_STORAGE_EXPIRATION, TOKEN_LOCAL_STORAGE_KEY_NAME} from "../consts";
 import {LocalStorageTokenRawEntry} from "../core/type/local-storage";
+import {environment} from "../../environments/environment";
+import {EnvAuthTokenShape} from "../core/env/env-shape";
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthTokenService {
+
+  /** Configuration of the authentication token. */
+  private readonly tokenConfig: EnvAuthTokenShape = environment.auth.token
 
   // Only this service has direct access to the raw token
   private readonly token = signal<string | undefined>(undefined)
@@ -26,14 +30,14 @@ export class AuthTokenService {
     }
 
     const now = new Date()
-    now.setHours(now.getHours() + TOKEN_LOCAL_STORAGE_EXPIRATION)
+    now.setHours(now.getHours() + this.tokenConfig.local_storage.expiration)
 
     const localStorageObject: LocalStorageTokenRawEntry = {
       token: token,
       expiresAt: now.toISOString()
     }
 
-    localStorage.setItem(TOKEN_LOCAL_STORAGE_KEY_NAME, JSON.stringify(localStorageObject))
+    localStorage.setItem(this.tokenConfig.local_storage.key_name, JSON.stringify(localStorageObject))
     this.token.set(token);
   }
 
@@ -42,7 +46,7 @@ export class AuthTokenService {
    * @see AuthTokenService.token
    */
   public removeToken(): void {
-    localStorage.removeItem(TOKEN_LOCAL_STORAGE_KEY_NAME)
+    localStorage.removeItem(this.tokenConfig.local_storage.key_name)
     this.token.set(undefined)
   }
 
@@ -51,7 +55,7 @@ export class AuthTokenService {
   }
 
   private getLocalStorageTokenItem(): LocalStorageTokenRawEntry | undefined {
-    const item: string | null = localStorage.getItem(TOKEN_LOCAL_STORAGE_KEY_NAME)
+    const item: string | null = localStorage.getItem(this.tokenConfig.local_storage.key_name)
 
     if( null === item ) {
       return undefined

@@ -1,4 +1,4 @@
-import {EnvShape} from "./env-shape";
+import {EnvShape} from "../app/core/env/env-shape";
 
 // DEVELOPMENT environment file.
 

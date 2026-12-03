@@ -3,8 +3,10 @@ import {HttpClient, HttpHeaders, provideHttpClient, withInterceptors} from "@ang
 import {JwtTokenInterceptor} from "../../interceptor/jwt-token-interceptor";
 import {HttpTestingController, provideHttpClientTesting, TestRequest} from "@angular/common/http/testing";
 import {AuthTokenService} from "../../service/auth-token.service";
-import {API_URL} from "../../consts";
+import {environment} from "../../../environments/environment";
 import {Observable} from "rxjs";
+
+const apiUrl: string = environment.api.url
 
 /**
  * @see JwtTokenInterceptor
@@ -47,8 +49,8 @@ describe('JWT Token Interceptor', () => {
       tokenService.removeToken()
       expect(tokenService.hasToken()).toBe(false)
 
-      httpClient.get(`${API_URL}/task/15`).subscribe()
-      testRequest = httpTesting.expectOne(`${API_URL}/task/15`)
+      httpClient.get(`${apiUrl}/task/15`).subscribe()
+      testRequest = httpTesting.expectOne(`${apiUrl}/task/15`)
 
       expect(testRequest.request.headers.has('Authorization')).toBe(false)
       testRequest.flush({})
@@ -66,8 +68,8 @@ describe('JWT Token Interceptor', () => {
       { url: 'auth/login' },
       { url: 'auth/register' },
     ])('should not add the authorization header when the request goes to $url', ({ url }) => {
-      httpClient.get(`${API_URL}/${url}`).subscribe()
-      testRequest = httpTesting.expectOne(`${API_URL}/${url}`)
+      httpClient.get(`${apiUrl}/${url}`).subscribe()
+      testRequest = httpTesting.expectOne(`${apiUrl}/${url}`)
 
       expect(testRequest.request.headers.has('Authorization')).toBe(false)
       testRequest.flush({})
@@ -83,8 +85,8 @@ describe('JWT Token Interceptor', () => {
       { method: 'OPTIONS', url: 'user/44?is_get_param=true&user_id=44' },
       { method: 'PATCH', url: 'task/difficulty/11_and_higher' },
     ])('should append the authorization header when a token has been set, and the url points to $method /$url', ({ method, url }) => {
-      httpClient.request(method,`${API_URL}/${url}`).subscribe()
-      testRequest = httpTesting.expectOne(`${API_URL}/${url}`)
+      httpClient.request(method,`${apiUrl}/${url}`).subscribe()
+      testRequest = httpTesting.expectOne(`${apiUrl}/${url}`)
 
       expect(testRequest.request.headers.get('Authorization')).toBe('Bearer header.payload.signature')
       testRequest.flush({})
@@ -97,16 +99,16 @@ describe('JWT Token Interceptor', () => {
       // 1. blank session
       tokenService.removeToken()
 
-      httpClient.get(`${API_URL}/user/34`).subscribe()
-      testRequest = httpTesting.expectOne(`${API_URL}/user/34`)
+      httpClient.get(`${apiUrl}/user/34`).subscribe()
+      testRequest = httpTesting.expectOne(`${apiUrl}/user/34`)
 
       expect(testRequest.request.headers.has('Authorization')).toBe(false)
       testRequest.flush({})
 
       // 2. add a token
       tokenService.saveToken('header.payload.signature')
-      httpClient.get(`${API_URL}/task/9999/abc-123`).subscribe()
-      testRequest = httpTesting.expectOne(`${API_URL}/task/9999/abc-123`)
+      httpClient.get(`${apiUrl}/task/9999/abc-123`).subscribe()
+      testRequest = httpTesting.expectOne(`${apiUrl}/task/9999/abc-123`)
 
       expect(testRequest.request.headers.get('Authorization')).toBe('Bearer header.payload.signature')
       testRequest.flush({})
@@ -114,8 +116,8 @@ describe('JWT Token Interceptor', () => {
       // 3. remove the token
       tokenService.removeToken()
 
-      httpClient.get(`${API_URL}/time/uuid/1234`).subscribe()
-      testRequest = httpTesting.expectOne(`${API_URL}/time/uuid/1234`)
+      httpClient.get(`${apiUrl}/time/uuid/1234`).subscribe()
+      testRequest = httpTesting.expectOne(`${apiUrl}/time/uuid/1234`)
 
       expect(testRequest.request.headers.has('Authorization')).toBe(false)
       testRequest.flush({})
@@ -147,8 +149,8 @@ describe('JWT Token Interceptor', () => {
     }
 
     it('should not remove nor edit any headers from the request', () => {
-      setupRequest(`${API_URL}/task/963`).subscribe();
-      testRequest = httpTesting.expectOne(`${API_URL}/task/963`)
+      setupRequest(`${apiUrl}/task/963`).subscribe();
+      testRequest = httpTesting.expectOne(`${apiUrl}/task/963`)
 
       const headers: HttpHeaders = testRequest.request.headers
 
@@ -160,8 +162,8 @@ describe('JWT Token Interceptor', () => {
     });
 
     it('should not add any other header than authorization', () => {
-      setupRequest(`${API_URL}/task/963`).subscribe();
-      testRequest = httpTesting.expectOne(`${API_URL}/task/963`)
+      setupRequest(`${apiUrl}/task/963`).subscribe();
+      testRequest = httpTesting.expectOne(`${apiUrl}/task/963`)
 
       const keys: string[] = testRequest.request.headers.keys();
 
@@ -185,8 +187,8 @@ describe('JWT Token Interceptor', () => {
         }
       }
 
-      setupRequest(`${API_URL}/task/963`, expectedRequestBody).subscribe();
-      testRequest = httpTesting.expectOne(`${API_URL}/task/963`)
+      setupRequest(`${apiUrl}/task/963`, expectedRequestBody).subscribe();
+      testRequest = httpTesting.expectOne(`${apiUrl}/task/963`)
 
       expect(testRequest.request.body).toEqual(expectedRequestBody)
 
@@ -208,10 +210,10 @@ describe('JWT Token Interceptor', () => {
 
       let returnedBody: Record<string, unknown>;
 
-      setupRequest(`${API_URL}/task/963`)
+      setupRequest(`${apiUrl}/task/963`)
         .subscribe((value) => returnedBody = value as Record<string, unknown>);
 
-      testRequest = httpTesting.expectOne(`${API_URL}/task/963`)
+      testRequest = httpTesting.expectOne(`${apiUrl}/task/963`)
       testRequest.flush(expectedResponseBody)
 
       expect(returnedBody!).toEqual(expectedResponseBody)
