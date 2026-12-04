@@ -56,7 +56,7 @@ export class TaskService {
    * string -> TaskStatus (or undefined if the string doesn't match any)
    */
   public getTaskStatusEnumFromStr(status: string): TaskStatus | undefined {
-    const regexReplacement: RegExp = new RegExp('[\\s\\-]')
+    const regexReplacement: RegExp = new RegExp('[\\s\\-]', 'g')
     status = status.replace(regexReplacement, '_')
 
     const res = Object.entries(TaskStatus)

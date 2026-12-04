@@ -86,6 +86,7 @@ describe('Task Service', () => {
         { string: 'in-review', expected: TaskStatus.IN_REVIEW },
         { string: 'TOdO', expected: TaskStatus.TODO },
         { string: 'do-N_ e', expected: undefined },
+        { string: 't-o d o', expected: undefined },
         { string: 'something else !', expected: undefined }
       ])("should return $expected when the string is $string", ({ string, expected }) => {
         const result: TaskStatus | undefined = service.getTaskStatusEnumFromStr(string)

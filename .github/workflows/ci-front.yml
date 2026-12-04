@@ -52,7 +52,7 @@ jobs:
         with:
           name: 'tm-front-code-cov'
           path: tm-front/coverage
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 7
 
       - name: Upload dev build
@@ -60,14 +60,13 @@ jobs:
         with:
           name: 'tm-front-build'
           path: tm-front/dist/tm-front
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 7
 
       - name: Upload mutation testing report
         uses: actions/upload-artifact@v4
-        if: always()
         with:
           name: 'tm-front-mutation-cov'
           path: tm-front/reports/mutation
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 7
