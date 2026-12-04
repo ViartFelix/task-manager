@@ -28,9 +28,9 @@
   ],
   "reporters": ["progress", "clear-text", "html"],
   "thresholds": {
-    "high": 80,
-    "low": 60,
-    "break": 70
+    "high": 85,
+    "low": 65,
+    "break": 80
   },
   "concurrency": "50%"
 }
