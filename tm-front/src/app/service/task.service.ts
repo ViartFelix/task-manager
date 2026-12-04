@@ -47,6 +47,8 @@ export class TaskService {
         return 'in review'
       case TaskStatus.DONE:
         return 'done';
+      default:
+        return 'unknown';
     }
   }
 
@@ -54,8 +56,12 @@ export class TaskService {
    * string -> TaskStatus (or undefined if the string doesn't match any)
    */
   public getTaskStatusEnumFromStr(status: string): TaskStatus | undefined {
+    const regexReplacement: RegExp = new RegExp('[\\s\\-]', 'g')
+    status = status.replace(regexReplacement, '_')
+
     const res = Object.entries(TaskStatus)
-      .find(([_, str]) => str === status) // eslint-disable-line @typescript-eslint/no-unused-vars
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      .find(([_, str]) => str.toLowerCase() === status.toLowerCase())
 
     if( undefined === res ) {
       return undefined;

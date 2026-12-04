@@ -3,14 +3,18 @@ import {UserService} from "../../service/user.service";
 import {AuthService} from "../../service/auth.service";
 import UserMapper from "../../core/mapper/entity/user-mapper";
 import {Observable, of, throwError} from "rxjs";
-import {initializeSessionRestore} from "../../initializer/session-restore.initializer";
+import {
+  initializeSessionRestore,
+  provideAppSessionRestoreInitializer
+} from "../../initializer/session-restore.initializer";
 import {SpyInstance} from "../type/utils";
 import {TestBed} from "@angular/core/testing";
 import {TestProviders} from "../test-providers";
-import {WhoAmINormalUserResponse} from "../mock/http/user-request-responses.mocks";
+import {WhoAmINormalUserResponse} from "../mock/http/user-requests-responses.mocks";
 import {NormalAuthUserEntity} from "../mock/model/user.mocks";
 import {HttpErrorResponse} from "@angular/common/http";
 import {subscribeWithSpies} from "../helper/rxjs-helper";
+import {APP_INITIALIZER, ConstructorProvider, FactorySansProvider} from "@angular/core";
 
 describe("Session Restore App Initializer", () => {
   let authTokenService: AuthTokenService;
@@ -23,6 +27,8 @@ describe("Session Restore App Initializer", () => {
   let restoreUserSpy: SpyInstance<AuthService['restoreUserSession']>
   let logoutSpy: SpyInstance<AuthService["logout"]>
   let hasTokenSpy: SpyInstance<AuthTokenService['hasToken']>
+
+  let syncLocalStorageSpy: SpyInstance<AuthTokenService["syncLocalStorageTokenValidity"]>
 
   // -----
 
@@ -44,7 +50,7 @@ describe("Session Restore App Initializer", () => {
     authService = TestBed.inject(AuthService)
     userMapper = TestBed.inject(UserMapper)
 
-    jest
+    syncLocalStorageSpy = jest
       .spyOn(authTokenService, "syncLocalStorageTokenValidity")
       .mockImplementation((): void => {})
 
@@ -65,6 +71,12 @@ describe("Session Restore App Initializer", () => {
   describe("no token", () => {
     beforeEach(() => {
       hasTokenSpy.mockReturnValue(false)
+    })
+
+    it('should call the "syncLocalStorageTokenValidity" method', () => {
+      executeInitializer().subscribe()
+
+      expect(syncLocalStorageSpy).toHaveBeenCalledTimes(1)
     })
 
     it('should not call the whoAmI, toUser and restoreUser methods of the services', () => {
@@ -90,6 +102,12 @@ describe("Session Restore App Initializer", () => {
   describe("has token", () => {
     beforeEach(() => {
       hasTokenSpy.mockReturnValue(true)
+    })
+
+    it('should call the "syncLocalStorageTokenValidity" method', () => {
+      executeInitializer().subscribe()
+
+      expect(syncLocalStorageSpy).toHaveBeenCalledTimes(1)
     })
 
     describe('when "whoAmI" method call succeeds', () => {
@@ -242,5 +260,35 @@ describe("Session Restore App Initializer", () => {
         })
       })
     })
+  })
+
+  // tests the "provideAppSessionRestoreInitializer" method
+  describe("provider method", () => {
+    it('should have the correct dependencies', () => {
+      const result = provideAppSessionRestoreInitializer()
+
+      expect((result as ConstructorProvider).deps).toEqual([
+        AuthTokenService,
+        UserService,
+        AuthService,
+        UserMapper,
+      ])
+    });
+
+    it('should be multi', () => {
+      const result = provideAppSessionRestoreInitializer()
+
+      expect((result as ConstructorProvider).multi).toBe(true)
+    });
+
+    it('should use the "initializeSessionRestore" method for the factory', () => {
+      const result = provideAppSessionRestoreInitializer()
+      expect((result as FactorySansProvider).useFactory).toBe(initializeSessionRestore)
+    });
+
+    it('should provide the APP_INITIALIZER', () => {
+      const result = provideAppSessionRestoreInitializer()
+      expect((result as ConstructorProvider).provide).toBe(APP_INITIALIZER)
+    });
   })
 })
