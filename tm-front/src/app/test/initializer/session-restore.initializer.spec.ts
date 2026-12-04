@@ -10,7 +10,7 @@ import {
 import {SpyInstance} from "../type/utils";
 import {TestBed} from "@angular/core/testing";
 import {TestProviders} from "../test-providers";
-import {WhoAmINormalUserResponse} from "../mock/http/user-request-responses.mocks";
+import {WhoAmINormalUserResponse} from "../mock/http/user-requests-responses.mocks";
 import {NormalAuthUserEntity} from "../mock/model/user.mocks";
 import {HttpErrorResponse} from "@angular/common/http";
 import {subscribeWithSpies} from "../helper/rxjs-helper";

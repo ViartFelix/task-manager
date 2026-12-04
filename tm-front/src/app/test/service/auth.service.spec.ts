@@ -19,6 +19,7 @@ import {
 import {HttpErrorResponse} from "@angular/common/http";
 import {InvalidTokenError} from "../../core/exception/InvalidTokenError";
 import {environment} from "../../../environments/environment";
+import {HTTP_ERRORS_TEST_CASES} from "../mock/http/http-responses.mock";
 
 /**
  * Mocked server response for the "loginAs" method
@@ -30,20 +31,6 @@ const authUser: SingleRawUser = NormalAuthUser
  * Base URL for the API requests.
  */
 const BaseApiUrl: string = `${environment.api.url}/auth`
-
-type SingleHttpErrorTestCase = {
-  caseName: string,
-  code: number,
-  message: string
-}
-
-const httpErrorsTestsCases: SingleHttpErrorTestCase[] = [
-  { caseName: 'Bad request', code: 400, message: 'Bad Request' },
-  { caseName: 'Not auth', code: 401, message: 'Unauthorized' },
-  { caseName: 'Not found', code: 404, message: 'Not found' },
-  { caseName: 'Conflict error', code: 409, message: 'Conflict' },
-  { caseName: 'Server error', code: 500, message: 'Internal server error' },
-]
 
 describe('Auth Service', () => {
   let service: AuthService;
@@ -233,7 +220,7 @@ describe('Auth Service', () => {
         expect(error).toBeUndefined()
       });
 
-      it.each(httpErrorsTestsCases)('should transmit the error to the subscriber when a server error occurs ($code $caseName) ', ({ code, message }) => {
+      it.each(HTTP_ERRORS_TEST_CASES)('should transmit the error to the subscriber when a server error occurs ($code $caseName) ', ({ code, message }) => {
         const expectedErrorBody: Record<string, string> = {
           message,
         }
@@ -294,7 +281,7 @@ describe('Auth Service', () => {
         expect(error).toBeUndefined()
       });
 
-      it.each(httpErrorsTestsCases)('should transmit the error to the subscriber when a server error occurs ($code $caseName) ', ({ code, message }) => {
+      it.each(HTTP_ERRORS_TEST_CASES)('should transmit the error to the subscriber when a server error occurs ($code $caseName) ', ({ code, message }) => {
         testRequest.flush(
           { message },
           {
@@ -310,7 +297,7 @@ describe('Auth Service', () => {
         expect(error!.error.message).toBe(message)
       });
 
-      it.each(httpErrorsTestsCases)('should not store the token nor the user when the request fails ($code $caseName)', ({ code, message }) => {
+      it.each(HTTP_ERRORS_TEST_CASES)('should not store the token nor the user when the request fails ($code $caseName)', ({ code, message }) => {
         testRequest.flush(
           { message },
           {
