@@ -4,7 +4,9 @@
     "src/app/**/*.ts",
     "!src/app/**/*.spec.ts",
     "!src/app/test/**",
-    "!src/app/**/*.mocks.ts"
+    "!src/app/**/*.mocks.ts",
+    "!src/app/app.config.ts",
+    "!src/app/app.routes.ts"
   ],
   "testRunner": "jest",
   "jest": {
@@ -15,8 +17,15 @@
       "testEnvironment": "jsdom"
     }
   },
+  "plugins": [
+    "@stryker-mutator/*",
+    "./plugins/stryker/stryker-console-ignorer.mjs"
+  ],
   "tempDirName": "stryker-tmp",
-  "ignorers": ["angular"],
+  "ignorers": [
+    "angular",
+    "console"
+  ],
   "reporters": ["progress", "clear-text", "html"],
   "thresholds": {
     "high": 80,
