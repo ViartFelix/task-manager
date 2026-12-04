@@ -130,6 +130,12 @@
 			<artifactId>spring-boot-starter-security-test</artifactId>
 			<scope>test</scope>
 		</dependency>
+		<!-- Required by PIT: aligns the JUnit launcher with the JUnit 6 platform managed by Spring Boot -->
+		<dependency>
+			<groupId>org.junit.platform</groupId>
+			<artifactId>junit-platform-launcher</artifactId>
+			<scope>test</scope>
+		</dependency>
 	</dependencies>
 
 	<build>
@@ -211,6 +217,32 @@
 						</goals>
 					</execution>
 				</executions>
+			</plugin>
+			<plugin>
+				<groupId>org.pitest</groupId>
+				<artifactId>pitest-maven</artifactId>
+				<version>1.30.2</version>
+				<dependencies>
+					<dependency>
+						<!-- this dep is required, hence the explicit declaration here -->
+						<groupId>org.pitest</groupId>
+						<artifactId>pitest-junit5-plugin</artifactId>
+						<version>1.2.3</version>
+					</dependency>
+				</dependencies>
+				<configuration>
+					<features>
+						<feature>+auto_threads</feature>
+					</features>
+					<!-- Don't reuse surefire's argLine: it relies on properties (@{argLine},
+					     ${org.mockito:mockito-core:jar}) only set during the initialize phase, so it
+					     breaks when the goal is run alone (e.g. from the IDE). Mockito self-attaches instead. -->
+					<parseSurefireArgLine>false</parseSurefireArgLine>
+					<jvmArgs>
+						<jvmArg>-XX:+EnableDynamicAgentLoading</jvmArg>
+						<jvmArg>-Xshare:off</jvmArg>
+					</jvmArgs>
+				</configuration>
 			</plugin>
 		</plugins>
 	</build>
