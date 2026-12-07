@@ -10,7 +10,7 @@ on:
 
 jobs:
   main-ci:
-    name: Lint + Tests + Build + Mutation
+    name: Lint + Tests + Build
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -44,9 +44,6 @@ jobs:
       - name: Build the app
         run: npm run build -- --configuration development
 
-      - name: Mutation tests
-        run: npm run test:mutation -- --concurrency "100%"
-
       - name: Upload coverage artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -63,7 +60,36 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
+  # Runs alongside main-ci (no `needs`) so the slow mutation analysis doesn't add to its duration
+  mutation:
+    name: Mutation tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./tm-front
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: tm-front/package-lock.json
+
+      - name: Install deps
+        run: npm ci
+
+      - name: Set up tests
+        run: bash ./ci/setup-tests-front.sh
+
+      - name: Mutation tests
+        run: npm run test:mutation -- --concurrency "100%"
+
       - name: Upload mutation testing report
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: 'tm-front-mutation-cov'
