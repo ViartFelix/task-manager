@@ -3,7 +3,6 @@ import {TaskService} from "../../service/task.service";
 import {TestBed} from "@angular/core/testing";
 import {TestProviders} from "../test-providers";
 import {HttpTestingController, TestRequest} from "@angular/common/http/testing";
-import {environment} from "../../../environments/environment";
 import {SingleRawTask, TaskRawServerResponse} from "../../core/model/task";
 import {HTTP_ERRORS_TEST_CASES} from "../mock/http/http-responses.mock";
 import {
@@ -16,8 +15,6 @@ import {
 } from "../mock/http/task-requests-responses.mock";
 import {HttpErrorResponse} from "@angular/common/http";
 import {TaskRessourceFormPayload} from "../../component/task/task-ressource-form/task-ressource-form.component";
-
-const baseApiUrl: string = environment.api.url
 
 /**
  * Task ids used to check that the id is put as-is in the URL.
@@ -59,7 +56,7 @@ describe('Task Service', () => {
   describe("properties", () => {
     describe("url", () => {
       it('should target the /task endpoint of the API', () => {
-        expect(service.url).toBe(`${baseApiUrl}/task`)
+        expect(service.url).toBe('/task')
       });
     })
   })
@@ -110,7 +107,7 @@ describe('Task Service', () => {
         })
 
         testRequest = httpTesting.expectOne({
-          url: `${baseApiUrl}/task`,
+          url: '/task',
           method: 'GET'
         })
       })
@@ -165,7 +162,7 @@ describe('Task Service', () => {
           })
 
           testRequest = httpTesting.expectOne({
-            url: `${baseApiUrl}/task/${id}`,
+            url: `/task/${id}`,
             method: 'GET'
           })
 
@@ -181,7 +178,7 @@ describe('Task Service', () => {
           })
 
           testRequest = httpTesting.expectOne({
-            url: `${baseApiUrl}/task/5`,
+            url: '/task/5',
             method: 'GET'
           })
         })
@@ -233,7 +230,7 @@ describe('Task Service', () => {
           service.createTask(payload).subscribe()
 
           testRequest = httpTesting.expectOne({
-            url: `${baseApiUrl}/task`,
+            url: '/task',
             method: 'POST'
           })
 
@@ -257,7 +254,7 @@ describe('Task Service', () => {
           })
 
           testRequest = httpTesting.expectOne({
-            url: `${baseApiUrl}/task`,
+            url: '/task',
             method: 'POST'
           })
         })
@@ -312,7 +309,7 @@ describe('Task Service', () => {
           service.updateTask(id, UpdateTaskNormalRequest).subscribe()
 
           testRequest = httpTesting.expectOne({
-            url: `${baseApiUrl}/task/${id}`,
+            url: `/task/${id}`,
             method: 'PUT'
           })
 
@@ -326,7 +323,7 @@ describe('Task Service', () => {
           service.updateTask(15, payload).subscribe()
 
           testRequest = httpTesting.expectOne({
-            url: `${baseApiUrl}/task/15`,
+            url: '/task/15',
             method: 'PUT'
           })
 
@@ -345,7 +342,7 @@ describe('Task Service', () => {
           })
 
           testRequest = httpTesting.expectOne({
-            url: `${baseApiUrl}/task/15`,
+            url: '/task/15',
             method: 'PUT'
           })
         })
@@ -394,7 +391,7 @@ describe('Task Service', () => {
           service.deleteOneTask(id).subscribe()
 
           testRequest = httpTesting.expectOne({
-            url: `${baseApiUrl}/task/${id}`,
+            url: `/task/${id}`,
             method: 'DELETE'
           })
 
@@ -414,7 +411,7 @@ describe('Task Service', () => {
           })
 
           testRequest = httpTesting.expectOne({
-            url: `${baseApiUrl}/task/15`,
+            url: `/task/15`,
             method: 'DELETE'
           })
         })

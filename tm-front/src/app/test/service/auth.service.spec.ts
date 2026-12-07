@@ -30,7 +30,7 @@ const authUser: SingleRawUser = NormalAuthUser
 /**
  * Base URL for the API requests.
  */
-const BaseApiUrl: string = `${environment.api.url}/auth`
+const BaseApiUrl: string = `/auth`
 
 describe('Auth Service', () => {
   let service: AuthService;

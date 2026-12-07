@@ -2,7 +2,6 @@ import {UserService} from "../../service/user.service";
 import {TestBed} from "@angular/core/testing";
 import {HttpTestingController, TestRequest} from "@angular/common/http/testing";
 import {TestProviders} from "../test-providers";
-import {environment} from "../../../environments/environment";
 import {WhoAmIResponse} from "../../core/model/user";
 import {HttpErrorResponse} from "@angular/common/http";
 import {
@@ -10,11 +9,6 @@ import {
   WhoAmIWithoutOptionalFieldsResponse
 } from "../mock/http/user-requests-responses.mocks";
 import {HTTP_ERRORS_TEST_CASES} from "../mock/http/http-responses.mock";
-
-/**
- * Base URL for the API requests.
- */
-const BaseApiUrl: string = `${environment.api.url}/user`
 
 describe('User Service', () => {
   let service: UserService;
@@ -52,7 +46,7 @@ describe('User Service', () => {
           })
 
         testRequest = httpTesting.expectOne({
-          url: `${BaseApiUrl}/whoami`,
+          url: `/user/whoami`,
           method: 'GET'
         })
       })
@@ -107,7 +101,7 @@ describe('User Service', () => {
 
         httpTesting
           .expectOne({
-            url: `${BaseApiUrl}/whoami`,
+            url: `/user/whoami`,
             method: 'GET'
           })
           .flush(WhoAmINormalUserResponse)
