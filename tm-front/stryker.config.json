@@ -32,5 +32,6 @@
     "low": 65,
     "break": 80
   },
-  "concurrency": "50%"
+  "concurrency": "50%",
+  "cleanTempDir": "always"
 }
