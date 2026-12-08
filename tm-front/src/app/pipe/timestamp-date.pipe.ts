@@ -8,7 +8,7 @@ import {Pipe, PipeTransform} from "@angular/core";
   standalone: true
 })
 export class TimestampDatePipe implements PipeTransform {
-  private formatter = new Intl.DateTimeFormat(undefined, {
+  private readonly formatter = new Intl.DateTimeFormat(undefined, {
     dateStyle: 'short',
     timeStyle: 'short'
   })
