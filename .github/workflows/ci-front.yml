@@ -103,7 +103,7 @@ jobs:
             ${{ steps.stryker-cache.outputs.prefix }}-main-
 
       - name: Mutation tests
-        run: npm run test:mutation -- --incremental --force --concurrency "100%"
+        run: npm run test:mutation -- --incremental --concurrency "100%"
 
       # Saved even when the score breaks the threshold, so the next run doesn't start from scratch
       - name: Save Stryker incremental file
