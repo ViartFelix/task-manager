@@ -1,7 +1,7 @@
 import {Component, inject, OnInit, signal} from '@angular/core';
 import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {TaskService} from "../../service/task.service";
-import {TimestampDatePipe} from "../../core/pipe/timestamp-date-pipe";
+import {TimestampDatePipe} from "../../pipe/timestamp-date.pipe";
 import {SingleRawTask} from "../../core/model/task";
 
 @Component({
