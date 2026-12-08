@@ -89,7 +89,7 @@ describe('Http Unauthorized Interceptor', () => {
       const expectedBody: Record<string, unknown> = {
         user_id: 171896,
         task_id: 818,
-        comment: 'I love my cut Samoyed'
+        comment: 'I love my cute Samoyed'
       }
 
       httpClient.put(`${apiUrl}/user/815`, expectedBody).subscribe()

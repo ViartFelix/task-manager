@@ -18,7 +18,6 @@ import {
 } from "../mock/http/auth-requests-responses.mocks";
 import {HttpErrorResponse} from "@angular/common/http";
 import {InvalidTokenError} from "../../core/exception/InvalidTokenError";
-import {environment} from "../../../environments/environment";
 import {HTTP_ERRORS_TEST_CASES} from "../mock/http/http-responses.mock";
 
 /**
@@ -30,7 +29,7 @@ const authUser: SingleRawUser = NormalAuthUser
 /**
  * Base URL for the API requests.
  */
-const BaseApiUrl: string = `${environment.api.url}/auth`
+const BaseApiUrl: string = `/auth`
 
 describe('Auth Service', () => {
   let service: AuthService;

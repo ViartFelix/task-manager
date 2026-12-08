@@ -85,8 +85,33 @@ jobs:
       - name: Set up tests
         run: bash ./ci/setup-tests-front.sh
 
+      # Incremental mode: reuse the previous run's results so only mutants touched by changed code/tests are re-run.
+      # To discard every cached result (e.g. results polluted by a bad run), bump the version below (v2 -> v3).
+      - name: Compute Stryker cache key
+        id: stryker-cache
+        run: |
+          echo "prefix=stryker-incremental-v2-${{ hashFiles('tm-front/package-lock.json', 'tm-front/stryker.config.json', 'tm-front/jest.config.js', 'tm-front/setup-jest.ts', 'tm-front/plugins/stryker/**') }}" >> "$GITHUB_OUTPUT"
+          echo "branch=${{ github.head_ref || github.ref_name }}" >> "$GITHUB_OUTPUT"
+
+      - name: Restore Stryker incremental file
+        uses: actions/cache/restore@v4
+        with:
+          path: tm-front/reports/stryker-incremental.json
+          key: ${{ steps.stryker-cache.outputs.prefix }}-${{ steps.stryker-cache.outputs.branch }}-${{ github.run_id }}
+          restore-keys: |
+            ${{ steps.stryker-cache.outputs.prefix }}-${{ steps.stryker-cache.outputs.branch }}-
+            ${{ steps.stryker-cache.outputs.prefix }}-main-
+
       - name: Mutation tests
-        run: npm run test:mutation -- --concurrency "100%"
+        run: npm run test:mutation -- --incremental --concurrency "100%"
+
+      # Saved even when the score breaks the threshold, so the next run doesn't start from scratch
+      - name: Save Stryker incremental file
+        if: always() && hashFiles('tm-front/reports/stryker-incremental.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: tm-front/reports/stryker-incremental.json
+          key: ${{ steps.stryker-cache.outputs.prefix }}-${{ steps.stryker-cache.outputs.branch }}-${{ github.run_id }}
 
       - name: Upload mutation testing report
         if: always()
