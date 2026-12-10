@@ -1,6 +1,6 @@
 import {SingleRawTask} from "../../core/model/task";
 import {TaskStatus} from "../../core/enum/model/task-status";
-import {TimestampDatePipe} from "../../core/pipe/timestamp-date-pipe";
+import {TimestampDatePipe} from "../../pipe/timestamp-date.pipe";
 
 /** What the "id" route param will return for the task details page tests */
 export const TASK_DETAIL_ROUTE_ID: number = 999

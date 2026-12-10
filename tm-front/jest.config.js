@@ -11,6 +11,6 @@ module.exports = {
     '!src/app/consts.test.ts'
   ],
   coverageDirectory: 'coverage',
-  clearMocks: true,
+  restoreMocks: true,
   maxWorkers: '50%'
 };
