@@ -1,5 +1,7 @@
 import {Pipe, PipeTransform} from "@angular/core";
 
+export type TimestampDateAcceptedTypes = string | Date | undefined | null;
+
 /**
  * Formats a timestamp into a human-readable date
  */
@@ -13,7 +15,7 @@ export class TimestampDatePipe implements PipeTransform {
     timeStyle: 'short'
   })
 
-  transform(value: string | Date | undefined | null): string {
+  transform(value: TimestampDateAcceptedTypes): string {
     if( !value ) {
       return '';
     }
